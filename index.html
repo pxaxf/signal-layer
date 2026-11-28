@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signal Layer · web</title>
+<meta name="description" content="Signal Layer web: a radar for radio waves with encrypted ultrasound chat. By K Vibecoded.">
+<meta name="theme-color" content="#0A0810">
+<style>
+:root{--bg:#0A0810;--panel:#15111C;--line:#2E2638;--acc:#D9CCFF;--accDim:#7A6AA8;--txt:#FFFFFF;--gray:#CBC3DD;--dim:#55496E;--on:#0A0810;--r:0px;--font:ui-monospace,"JetBrains Mono","SFMono-Regular",Menlo,Consolas,monospace;--wlan:#FF4D8D;--ble:#FFFFFF;--cell:#4DFFB0;--sat:#5CD6FF}
+body[data-theme=glass]{--bg:#0A0F24;--panel:rgba(255,255,255,.12);--line:rgba(255,255,255,.24);--acc:#8FD3FF;--accDim:rgba(143,211,255,.6);--gray:#CAD3E8;--dim:rgba(255,255,255,.33);--on:#0A0F24;--r:16px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#FF6FA5;--cell:#6BFFB5;--sat:#FFD25E}
+body[data-theme=dark]{--bg:#121317;--panel:#1B1C21;--line:#2C2E35;--acc:#FF5A66;--accDim:#8A3A44;--gray:#AEB0BA;--dim:#4A4C55;--on:#121317;--r:10px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#FF4D5E;--cell:#B6FF3C;--sat:#4FD2FF}
+body[data-theme=oled]{--bg:#000;--panel:#000;--line:#1C1C1C;--acc:#FFFFFF;--accDim:#262626;--gray:#8A8A8A;--dim:#2A2A2A;--on:#000;--r:6px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#FF3B4A;--cell:#A8FF3C;--sat:#4FD8FF}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body[data-theme=glass]{background:linear-gradient(135deg,#0A0F24,#14214A 55%,#2A1440)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+header{padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;flex-direction:column;gap:6px}
+body[data-theme=layer] header{background:rgba(10,8,16,.8)}
+body[data-theme=glass] header,body[data-theme=dark] header{margin:6px 8px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+h1{margin:0;font-size:20px;letter-spacing:.32em;font-weight:700;position:relative}
+body:not([data-theme=layer]) h1{letter-spacing:.12em}
+body[data-theme=layer] h1{text-shadow:1.2px 0 rgba(217,204,255,.3),-1.2px 0 rgba(102,224,255,.2)}
+.meta{font-size:10px;color:var(--acc);text-align:right;line-height:1.4;font-family:ui-monospace,Menlo,monospace}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:700 10px/1 var(--font);letter-spacing:.08em;padding:6px 8px;border:1px solid var(--dim);background:transparent;color:var(--gray);border-radius:calc(var(--r)/2);cursor:pointer}
+.chip.ok{color:var(--cell);border-color:var(--cell)}
+.chip.warn{color:#FFC857;border-color:#FFC857}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.view.on{display:flex}
+#radar{width:100%;height:clamp(300px,50vh,560px);display:block;touch-action:none;flex:none}
+.range{display:flex;align-items:center;gap:10px;padding:0 18px 4px;flex:none}
+.range label{font-size:10px;color:var(--gray);min-width:94px;text-align:right}
+.range input{flex:1;accent-color:var(--acc)}
+.range span{color:var(--gray);font-weight:700}
+#chat{flex:1;min-height:120px;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px;margin:0 8px;border-top:1px solid var(--line)}
+body[data-theme=layer] #chat{background:rgba(10,8,16,.86)}
+.chathead{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.12em;color:var(--acc);font-family:ui-monospace,Menlo,monospace}
+.msg{max-width:78%;padding:6px 9px;border:1px solid var(--ble);border-radius:var(--r);background:rgba(255,255,255,.06);align-self:flex-start;word-wrap:break-word}
+.msg .m{font-size:9px;color:inherit;opacity:.85;margin-bottom:2px;font-family:ui-monospace,Menlo,monospace}
+.msg .t{font-size:13px;color:var(--txt)}
+.msg.key{border-color:var(--cell);color:var(--cell);background:rgba(77,255,176,.07)}
+.msg.locked{border:1px dashed var(--gray);color:var(--gray);background:rgba(85,73,110,.22)}
+.msg.locked .t{color:var(--gray)}
+.msg.mine{align-self:flex-end;border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.msg.sys{align-self:center;border:none;background:none;color:var(--gray);font-size:10px;text-align:center;max-width:100%}
+.empty{margin:auto;color:var(--gray);font-size:11px;text-align:center;line-height:1.6}
+form#compose{display:flex;gap:8px;padding:8px 10px calc(8px + 0px);flex:none}
+body[data-theme=layer] form#compose{background:rgba(10,8,16,.92)}
+#mode{font:700 10px/1 var(--font);letter-spacing:.08em;padding:0 10px;height:42px;border:1.2px solid var(--gray);color:var(--gray);background:transparent;border-radius:var(--r);cursor:pointer}
+#mode.priv{border-color:var(--cell);color:var(--cell)}
+#msg{flex:1;min-width:0;height:42px;padding:0 12px;font:14px var(--font);color:var(--txt);background:var(--panel);border:1.2px solid var(--dim);border-radius:var(--r);outline:none}
+#msg:focus{border-color:var(--acc)}
+.btn{font:700 12px/1 var(--font);letter-spacing:.12em;height:42px;padding:0 16px;border:none;background:var(--acc);color:var(--on);border-radius:var(--r);cursor:pointer}
+.btn.sending{animation:pulse .3s infinite alternate}
+@keyframes pulse{to{opacity:.6}}
+.scroll{overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+body[data-theme=layer] .scroll{background:rgba(10,8,16,.75)}
+.sec{font-size:10px;letter-spacing:.14em;color:var(--acc);font-weight:700;margin-top:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{height:44px;border:1.3px solid var(--dim);background:transparent;color:var(--txt);font:700 12px var(--font);letter-spacing:.1em;border-radius:var(--r);cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.note{font-size:11px;color:var(--gray);line-height:1.55;margin:0}
+.field{width:100%;height:44px;padding:0 12px;font:15px var(--font);color:var(--txt);background:var(--panel);border:1.2px solid var(--cell);border-radius:var(--r)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:color-mix(in srgb,var(--panel) 80%,transparent)}
+.row b{font-size:13px}
+.row small{display:block;color:var(--gray);font-size:10px;margin-top:3px}
+.toggle{width:52px;height:30px;border-radius:15px;border:1.3px solid var(--dim);background:transparent;position:relative;cursor:pointer;flex:none}
+.toggle::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:10px;background:var(--gray);transition:left .15s}
+.toggle.on{border-color:var(--cell)}
+.toggle.on::after{left:26px;background:var(--cell)}
+.themes{display:grid;gap:10px}
+.theme{display:flex;align-items:center;gap:14px;padding:12px;border:1.3px solid var(--dim);border-radius:var(--r);background:transparent;color:var(--txt);text-align:left;cursor:pointer;font-family:var(--font)}
+.theme.on{border-color:var(--acc)}
+.theme i{width:58px;height:58px;flex:none;display:block;border-radius:8px}
+.theme b{display:block;font-size:14px;letter-spacing:.1em}
+.theme small{color:var(--gray);font-size:11px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));flex:none}
+body[data-theme=layer] nav{background:rgba(10,8,16,.92)}
+nav button{height:44px;border:1px solid var(--dim);background:transparent;color:var(--txt);font:700 11px var(--font);letter-spacing:.12em;border-radius:var(--r);cursor:pointer}
+nav button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#crt{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.025) 0 1px,transparent 1px 2px,rgba(0,0,0,.22) 2px 3px)}
+#crt::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+body[data-theme=layer] #crt{display:block}
+#grain{position:fixed;inset:-50%;z-index:6;pointer-events:none;opacity:.06;display:none;animation:grain .5s steps(4) infinite}
+body[data-theme=layer] #grain{display:block}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+#boot{position:fixed;inset:0;z-index:10;background:var(--bg);padding:calc(24px + env(safe-area-inset-top)) 14px 20px;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#fff;overflow:hidden;cursor:pointer;transition:opacity .45s}
+#boot.gone{opacity:0;pointer-events:none}
+#boot .l{white-space:pre;overflow:hidden;text-overflow:ellipsis}
+#boot .ts{color:#8A8296}.ok{color:#4DFFB0}.wa{color:#FFC857}.fa{color:#FF4D8D}.of{color:#8A8296}.hd{color:var(--acc);font-weight:700}
+#boot .skip{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;color:#8A8296}
+a{color:var(--acc)}
+</style>
+</head>
+<body data-theme="layer">
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="app">
+  <header>
+    <div class="top">
+      <h1 id="title">SIGNAL LAYER</h1>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB · K VIBECODED</div>
+    </div>
+    <div class="chips">
+      <button class="chip" id="cCompass" type="button">COMPASS ?</button>
+      <button class="chip" id="cMic" type="button">EAR OFF</button>
+      <span class="chip" id="cDemo" style="cursor:default">DEMO SIGNALS</span>
+    </div>
+  </header>
+  <main>
+    <section class="view on" id="v-radar" aria-label="Radar and chat">
+      <canvas id="radar" role="img" aria-label="Tilted radar with demo signals and a satellite dome"></canvas>
+      <div class="range"><span>−</span><input type="range" id="range" min="0" max="1000" aria-label="Range"><span>+</span><label id="rangeLbl" for="range">RANGE 50 m</label></div>
+      <div id="chat" aria-live="polite"></div>
+      <form id="compose" autocomplete="off">
+        <button type="button" id="mode">PUBLIC</button>
+        <input id="msg" maxlength="32" placeholder="message to everyone nearby" aria-label="Message">
+        <button class="btn" id="send" type="submit">SEND</button>
+      </form>
+    </section>
+    <section class="view" id="v-ping" aria-label="Ping settings">
+      <div class="scroll">
+        <div class="sec">// MODE</div>
+        <div class="seg"><button type="button" id="mPub">PUBLIC</button><button type="button" id="mPriv">PRIVATE · ENCRYPTED</button></div>
+        <p class="note">Public: anyone with Signal Layer can read. Private: AES-encrypted, only phones and browsers with the same key can read. Same format as the Android app, so they talk to each other.</p>
+        <input class="field" id="key" type="password" placeholder="shared key (4+ characters)" aria-label="Shared key">
+        <p class="note" id="keyInfo"></p>
+        <div class="sec">// HOW IT TRAVELS</div>
+        <div class="row"><div><b>ULTRASOUND</b><small>17–20 kHz tones from the speaker, a few metres</small></div><span class="chip ok" style="cursor:default">ON</span></div>
+        <div class="row"><div><b>LISTEN WITH MICROPHONE</b><small>analysed live in this tab, nothing is recorded or uploaded</small></div><button class="toggle" id="tMic" type="button" aria-label="Listen with microphone"></button></div>
+        <p class="note">Bluetooth, Wi-Fi Aware, Wi-Fi Direct and flashlight need the Android app: browsers are not allowed to send or receive those. Turn the volume up for ultrasound; small kids and pets may hear a faint whine.</p>
+      </div>
+    </section>
+    <section class="view" id="v-theme" aria-label="Themes">
+      <div class="scroll">
+        <div class="sec">// SELECT THEME</div>
+        <div class="themes" id="themes"></div>
+      </div>
+    </section>
+    <section class="view" id="v-about" aria-label="About">
+      <div class="scroll">
+        <div class="sec">// WHAT IS REAL HERE</div>
+        <p class="note"><b style="color:var(--cell)">Real:</b> your compass heading (on phones), the ultrasound chat, the encryption, all browser checks in the start-up log.</p>
+        <p class="note"><b style="color:#FFC857">Demo:</b> the signals on the radar. Browsers cannot scan Wi-Fi, Bluetooth, mobile cells or satellites, so the radar shows example signals to demonstrate the view. The Android app measures the real ones.</p>
+        <div class="sec">// PRIVACY</div>
+        <p class="note">No accounts, no tracking, no server: this page is one static file. Messages live only in this tab and disappear when you close it. The microphone is used only while EAR is on.</p>
+        <div class="sec">// ABOUT</div>
+        <p class="note">Signal Layer · ch.kvc.signallayer · by K Vibecoded.</p>
+      </div>
+    </section>
+  </main>
+  <nav aria-label="Sections">
+    <button type="button" data-v="radar" class="on">RADAR</button>
+    <button type="button" data-v="ping">PING</button>
+    <button type="button" data-v="theme">THEME</button>
+    <button type="button" data-v="about">ABOUT</button>
+  </nav>
+</div>
+<div id="crt" aria-hidden="true"></div>
+<canvas id="grain" aria-hidden="true"></canvas>
+<div id="boot" role="status"></div>
+<script>
+"use strict";
+// ------------------------------------------------------------------ state
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("sl_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("sl_" + k, JSON.stringify(v)); } catch (e) {} },
+};
+const S = {
+  theme: store.get("theme", "layer"),
+  range: store.get("range", 50),
+  priv: store.get("priv", false),
+  key: store.get("key", ""),
+  heading: 0, headingLive: false,
+  listening: false,
+  chat: [],
+};
+const PAL = {
+  layer: { bg: "#0A0810", acc: "#D9CCFF", accDim: "#7A6AA8", txt: "#FFFFFF", gray: "#CBC3DD", dim: "#55496E", types: ["#FF4D8D", "#FFFFFF", "#4DFFB0", "#5CD6FF"], back: 0.86, mono: true },
+  glass: { bg: "#0A0F24", acc: "#8FD3FF", accDim: "rgba(143,211,255,.6)", txt: "#FFFFFF", gray: "#CAD3E8", dim: "rgba(255,255,255,.33)", types: ["#FF6FA5", "#FFFFFF", "#6BFFB5", "#FFD25E"], back: 0.55, mono: false },
+  dark: { bg: "#121317", acc: "#FF5A66", accDim: "#8A3A44", txt: "#FFFFFF", gray: "#AEB0BA", dim: "#4A4C55", types: ["#FF4D5E", "#FFFFFF", "#B6FF3C", "#4FD2FF"], back: 0, mono: false },
+  oled: { bg: "#000000", acc: "#FFFFFF", accDim: "#262626", txt: "#FFFFFF", gray: "#8A8A8A", dim: "#2A2A2A", types: ["#FF3B4A", "#FFFFFF", "#A8FF3C", "#4FD8FF"], back: 0, mono: false },
+};
+const P = () => PAL[S.theme] || PAL.layer;
+
+// ------------------------------------------------------------------ crypto + frames (same as the Android app)
+const enc = new TextEncoder(), dec = new TextDecoder();
+const myId = crypto.getRandomValues(new Uint8Array(2));
+const K = { pass: null, enc: null, mac: null, hint: 0 };
+async function deriveKey() {
+  const p = (S.key || "").trim();
+  if (p.length < 4) return false;
+  if (K.pass === p && K.enc) return true;
+  const base = await crypto.subtle.importKey("raw", enc.encode(p), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("SignalLayer/ping/v1"), iterations: 20000 }, base, 256));
+  K.enc = await crypto.subtle.importKey("raw", bits.slice(0, 16), "AES-CTR", false, ["encrypt", "decrypt"]);
+  K.mac = await crypto.subtle.importKey("raw", bits.slice(16, 32), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  K.hint = new Uint8Array(await crypto.subtle.sign("HMAC", K.mac, enc.encode("hint")))[0];
+  K.pass = p;
+  return true;
+}
+const cat = (...a) => { const n = a.reduce((s, x) => s + x.length, 0), o = new Uint8Array(n); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0").toUpperCase()).join("");
+function fit(str, max) {
+  let b = enc.encode(str);
+  if (b.length <= max) return b;
+  let n = max; while (n > 0 && (b[n] & 0xC0) === 0x80) n--;
+  return b.slice(0, n);
+}
+function ivOf(h) { const iv = new Uint8Array(16); iv[0] = h[3]; iv[1] = h[5]; iv[2] = h[6]; iv[3] = h[7]; iv[4] = h[1]; iv[5] = h[2]; return iv; }
+async function buildFrame(text, maxTotal) {
+  const seq = crypto.getRandomValues(new Uint8Array(4));
+  if (!S.priv) {
+    const h = new Uint8Array([1, myId[0], myId[1], seq[0]]);
+    return cat(h, fit(text, maxTotal - 4));
+  }
+  const h = new Uint8Array([2, myId[0], myId[1], seq[0], K.hint, seq[1], seq[2], seq[3]]);
+  const pt = fit(text, maxTotal - 8 - 6);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-CTR", counter: ivOf(h), length: 64 }, K.enc, pt));
+  const tag = new Uint8Array(await crypto.subtle.sign("HMAC", K.mac, cat(h, ct))).slice(0, 6);
+  return cat(h, ct, tag);
+}
+async function openFrame(f, via) {
+  if (!f.length) return;
+  if (f[0] !== 1 && f[0] !== 2) return addMsg({ text: dec.decode(f), via, secret: false });
+  const hl = f[0] === 2 ? 8 : 4;
+  if (f.length < hl) return;
+  if (f[1] === myId[0] && f[2] === myId[1]) return;
+  const key = hex(f.slice(1, hl));
+  if (f[0] === 1) return addMsg({ text: dec.decode(f.slice(hl)), via, secret: false, key });
+  let text = null;
+  if (f.length >= hl + 7 && await deriveKey() && f[4] === K.hint) {
+    const h = f.slice(0, hl), ct = f.slice(hl, f.length - 6), tag = f.slice(f.length - 6);
+    const want = new Uint8Array(await crypto.subtle.sign("HMAC", K.mac, cat(h, ct))).slice(0, 6);
+    if (want.every((x, i) => x === tag[i])) text = dec.decode(await crypto.subtle.decrypt({ name: "AES-CTR", counter: ivOf(h), length: 64 }, K.enc, ct));
+  }
+  addMsg(text !== null ? { text, via, secret: true, key } : { text: "ENCRYPTED · OTHER KEY", via, secret: true, locked: true, key });
+}
+
+// ------------------------------------------------------------------ chat
+function addMsg(m) {
+  m.text = (m.text || "").replace(/[\u0000-\u001f]/g, "").trim();
+  if (!m.text) return;
+  if (m.key && S.chat.some((x) => x.key === m.key)) return;
+  m.at = new Date();
+  S.chat.push(m);
+  if (S.chat.length > 80) S.chat.shift();
+  renderChat();
+}
+function renderChat() {
+  const box = $("chat");
+  const mode = S.priv ? "PRIVATE · KEY " + (K.pass ? hex([K.hint]) : "--") : "PUBLIC";
+  let html = '<div class="chathead"><span>CHAT · ALL PINGS</span><span>' + mode + "</span></div>";
+  if (!S.chat.length) html += '<div class="empty">no messages yet<br>write below · turn EAR on to receive</div>';
+  for (const m of S.chat) {
+    const t = m.at.toTimeString().slice(0, 5);
+    const cls = m.sys ? "sys" : m.mine ? "mine" : m.locked ? "locked" : m.secret ? "key" : "";
+    const meta = m.sys ? "" : (m.mine ? "YOU · " : "") + m.via + (m.secret ? (m.mine ? " · PRIVATE" : m.locked ? " · LOCKED" : " · KEY") : m.mine ? " · PUBLIC" : "") + " · " + t;
+    html += '<div class="msg ' + cls + '">' + (meta ? '<div class="m">' + esc(meta) + "</div>" : "") + '<div class="t">' + esc(m.text) + "</div></div>";
+  }
+  box.innerHTML = html;
+  box.scrollTop = box.scrollHeight;
+}
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ------------------------------------------------------------------ ultrasound (same protocol as the app)
+let AC = null;
+const audio = () => { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; };
+const START_F = 17100, BASE_F = 17400, STEP_F = 150;
+const tone = (i) => (i < 16 ? BASE_F + STEP_F * i : START_F);
+let muteUntil = 0, sendingUntil = 0;
+async function sendSound(text) {
+  if (S.priv && !(await deriveKey())) { addMsg({ sys: true, text: "enter a shared key (4+ characters) in PING first" }); setView("ping"); return; }
+  const data = await buildFrame(text, 40);
+  const frame = [data.length, ...data]; frame.push(frame.reduce((a, b) => a + b, 0) & 255);
+  const ctx = audio(), sr = ctx.sampleRate;
+  const SYM = Math.round(sr * 0.06), START = Math.round(sr * 0.2), GAP = Math.round(sr * 0.4);
+  const nSym = frame.length * 2, one = START + nSym * SYM;
+  const buf = ctx.createBuffer(1, one * 2 + GAP, sr), pcm = buf.getChannelData(0);
+  const write = (off, len, f) => { const ramp = Math.round(sr * 0.004), w = 2 * Math.PI * f / sr;
+    for (let i = 0; i < len; i++) { let e = 1; if (i < ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * i / ramp); else if (i > len - ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * (len - i) / ramp); pcm[off + i] = Math.sin(w * i) * e * 0.75; } };
+  for (let rep = 0; rep < 2; rep++) {
+    const off = rep * (one + GAP);
+    write(off, START, START_F);
+    for (let k = 0; k < nSym; k++) { const b = frame[k >> 1]; write(off + START + k * SYM, SYM, tone(k % 2 === 0 ? (b >> 4) & 15 : b & 15)); }
+  }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+  const ms = buf.duration * 1000;
+  muteUntil = performance.now() + ms + 300;
+  sendingUntil = performance.now() + ms;
+  pulseUntil = performance.now() + ms;
+  $("send").classList.add("sending"); setTimeout(() => $("send").classList.remove("sending"), ms);
+  addMsg({ text, via: "SOUND", secret: S.priv, mine: true, key: "ME" + performance.now() });
+}
+let rx = null;
+async function startListening() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const ctx = audio(), sr = ctx.sampleRate, BLOCK = Math.round(sr / 100);
+    const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(2048, 1, 1);
+    const coeff = []; for (let i = 0; i < 17; i++) coeff.push(2 * Math.cos(2 * Math.PI * tone(i) / sr));
+    const st = { buf: new Float32Array(BLOCK), n: 0, state: 0, startRun: 0, armed: 0, inSym: 0, len: -1, nibs: [], acc: new Float64Array(16) };
+    const e = new Float64Array(17);
+    proc.onaudioprocess = (ev) => {
+      const inp = ev.inputBuffer.getChannelData(0);
+      for (let k = 0; k < inp.length; k++) {
+        st.buf[st.n++] = inp[k] * 32768;
+        if (st.n < BLOCK) continue;
+        st.n = 0;
+        if (performance.now() < muteUntil) { st.state = 0; st.startRun = 0; continue; }
+        let best = 0, sum = 0;
+        for (let t = 0; t < 17; t++) { let s1 = 0, s2 = 0; const c = coeff[t]; for (let i = 0; i < BLOCK; i++) { const s0 = st.buf[i] + c * s1 - s2; s2 = s1; s1 = s0; } e[t] = s1 * s1 + s2 * s2 - c * s1 * s2; sum += e[t]; if (e[t] > e[best]) best = t; }
+        const dom = (e[best] > 2e8 && e[best] > 8 * (sum - e[best]) / 16) ? best : -1;
+        if (st.state === 0) { st.startRun = dom === 16 ? st.startRun + 1 : 0; if (st.startRun >= 10) { st.state = 1; st.armed = 0; } continue; }
+        if (st.state === 1) { if (dom === 16) { if (++st.armed > 60) st.state = 0; continue; } st.state = 2; st.inSym = 0; st.len = -1; st.nibs = []; st.acc.fill(0); }
+        if (st.inSym >= 1 && st.inSym <= 4) for (let i = 0; i < 16; i++) st.acc[i] += e[i];
+        if (++st.inSym === 6) {
+          let nib = 0; for (let i = 1; i < 16; i++) if (st.acc[i] > st.acc[nib]) nib = i;
+          st.nibs.push(nib); st.acc.fill(0); st.inSym = 0;
+          if (st.nibs.length === 2) { st.len = (st.nibs[0] << 4) | st.nibs[1]; if (st.len < 1 || st.len > 40) st.state = 0; }
+          else if (st.len > 0 && st.nibs.length === (st.len + 2) * 2) {
+            const data = new Uint8Array(st.len); let s = st.len;
+            for (let i = 0; i < st.len; i++) { data[i] = (st.nibs[2 + i * 2] << 4) | st.nibs[3 + i * 2]; s += data[i]; }
+            const chk = (st.nibs[st.nibs.length - 2] << 4) | st.nibs[st.nibs.length - 1];
+            if ((s & 255) === chk) openFrame(data, "SOUND");
+            st.state = 0; st.startRun = 0;
+          }
+        }
+      }
+    };
+    const mute = ctx.createGain(); mute.gain.value = 0;
+    src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+    rx = { stream, proc, src };
+    S.listening = true;
+  } catch (err) {
+    S.listening = false;
+    addMsg({ sys: true, text: "microphone not available: " + (err && err.name ? err.name : "blocked") });
+  }
+  updateChips();
+}
+function stopListening() {
+  if (rx) { rx.proc.disconnect(); rx.src.disconnect(); rx.stream.getTracks().forEach((t) => t.stop()); rx = null; }
+  S.listening = false; updateChips();
+}
+
+// ------------------------------------------------------------------ compass
+function onOrient(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+  else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;
+  if (h === null) return;
+  const ang = (screen.orientation && screen.orientation.angle) || 0;
+  h = (h + ang + 360) % 360;
+  const d = ((h - S.heading + 540) % 360) - 180;
+  S.heading = (S.heading + d * 0.2 + 360) % 360;
+  if (!S.headingLive) { S.headingLive = true; updateChips(); }
+}
+async function enableCompass() {
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const r = await DeviceOrientationEvent.requestPermission();
+      if (r !== "granted") return;
+    }
+  } catch (e) { return; }
+  window.addEventListener("deviceorientationabsolute", onOrient, true);
+  window.addEventListener("deviceorientation", onOrient, true);
+}
+function updateChips() {
+  const c = $("cCompass");
+  c.textContent = S.headingLive ? "COMPASS LIVE" : "COMPASS · TAP";
+  c.className = "chip " + (S.headingLive ? "ok" : "warn");
+  const m = $("cMic");
+  m.textContent = S.listening ? "EAR ON" : "EAR OFF";
+  m.className = "chip " + (S.listening ? "ok" : "");
+  $("tMic").classList.toggle("on", S.listening);
+}
+
+// ------------------------------------------------------------------ demo signals
+const DEMO = [
+  { n: "Home-5G", t: 0, d: 6, b: 40, s: 0.85 }, { n: "Hallway AP", t: 0, d: 19, b: 205, s: 0.5 },
+  { n: "Cafe guest", t: 0, d: 36, b: 300, s: 0.32 }, { n: "Earbuds", t: 1, d: 1.6, b: 120, s: 0.95 },
+  { n: "Tracker tag", t: 1, d: 9, b: 250, s: 0.6 }, { n: "Watch", t: 1, d: 3.8, b: 335, s: 0.78 },
+  { n: "Ticket kiosk", t: 1, d: 24, b: 85, s: 0.4, ring: true }, { n: "Printer", t: 0, d: 14, b: 160, s: 0.45, ring: true },
+  { n: "LTE B3", t: 2, d: 640, b: 60, s: 0.8 }, { n: "5G n78", t: 2, d: 1400, b: 170, s: 0.55, ring: true },
+];
+const SATS = [
+  { id: "G12", az: 30, el: 62 }, { id: "E07", az: 120, el: 35 }, { id: "R21", az: 210, el: 18 }, { id: "G05", az: 285, el: 48 },
+  { id: "C33", az: 340, el: 12 }, { id: "E19", az: 165, el: 74 }, { id: "G27", az: 250, el: 8 }, { id: "J02", az: 95, el: 55 },
+];
+const fmt = (m) => (m >= 100000 ? Math.round(m / 1000).toLocaleString("de-CH") + " km" : m >= 1000 ? (m / 1000).toFixed(1) + " km" : m >= 10 ? Math.round(m) + " m" : m.toFixed(1) + " m");
+const card = (h) => ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"][Math.floor(((h + 11.25) % 360) / 22.5) % 16];
+
+// ------------------------------------------------------------------ radar (Sky lifted)
+const cv = $("radar"), g = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1, pulseUntil = 0;
+function sizeRadar() {
+  DPR = Math.min(2.5, window.devicePixelRatio || 1);
+  const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+const ELEV = 32 * Math.PI / 180, sinE = Math.sin(ELEV), cosE = Math.cos(ELEV), FOC = 5;
+function drawRadar(now) {
+  const pal = P(), t = now / 1000;
+  if (!S.headingLive) S.heading = (t * 6) % 360;
+  const hd = S.heading;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const farS = FOC / (FOC + cosE), nearS = FOC / (FOC - cosE);
+  const dRY = 0.26, dH = 0.58;
+  const R = Math.max(40, Math.min((H - 34 - 26) / (sinE * farS + 2 * dRY + dH + sinE * nearS), (W / 2 - 22) / 1.08));
+  const F = FOC * R, cx = W / 2;
+  const cy = 22 + R * (dH + 2 * dRY) + 10 + R * sinE * farS;
+  const baseY = cy - R * sinE * farS - 10 - R * dRY, domeRY = R * dRY, domeH = R * dH;
+  const proj = (px, py, h) => { const x = px - cx, y = cy - py, dep = y * cosE - h * sinE, s = F / (F + dep); return [cx + x * s, cy + (-y * sinE - h * cosE) * s]; };
+  const rad = (d) => d * Math.PI / 180;
+  const mono = pal.mono ? "ui-monospace,Menlo,monospace" : "system-ui,sans-serif";
+  const ring = (r, style, width, dash) => { g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * Math.PI, p = proj(cx + r * Math.sin(a), cy - r * Math.cos(a), 0); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.strokeStyle = style; g.lineWidth = width; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); };
+  // floor backing
+  if (pal.back) { g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * Math.PI, p = proj(cx + (R + 30) * Math.sin(a), cy - (R + 30) * Math.cos(a), 0); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.fillStyle = hexA(pal.bg, pal.back); g.fill(); }
+  const RINGS = [0.1, 0.2, 0.5, 1];
+  RINGS.forEach((f, i) => ring(R * Math.sqrt(f), i === 3 ? pal.accDim : hexA(pal.acc, 0.4), 1.2, i === 3 ? [] : [3, 5]));
+  // compass ticks
+  for (let a = 0; a < 360; a += 10) { const ar = rad(a - hd), major = a % 30 === 0; const p0 = proj(cx + (R + 3) * Math.sin(ar), cy - (R + 3) * Math.cos(ar), 0), p1 = proj(cx + (R + (major ? 11 : 6)) * Math.sin(ar), cy - (R + (major ? 11 : 6)) * Math.cos(ar), 0); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.strokeStyle = hexA(pal.txt, major ? 0.75 : 0.35); g.lineWidth = major ? 1.5 : 1; g.stroke(); }
+  g.font = "700 13px " + mono; g.textAlign = "center";
+  ["N", "E", "S", "W"].forEach((l, i) => { const ar = rad(i * 90 - hd), p = proj(cx + (R + 19) * Math.sin(ar), cy - (R + 19) * Math.cos(ar), 0); g.fillStyle = i === 0 ? pal.types[0] : pal.txt; g.fillText(l, p[0], p[1] + 5); });
+  // beam
+  const beam = (now % 1400) / 1400 * 360;
+  for (let k = 0; k < 24; k++) { const a0 = rad(beam - k * 2.5), a1 = rad(beam - (k + 1) * 2.5); const p0 = proj(cx, cy, 0), p1 = proj(cx + R * Math.sin(a0), cy - R * Math.cos(a0), 0), p2 = proj(cx + R * Math.sin(a1), cy - R * Math.cos(a1), 0); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.closePath(); g.fillStyle = hexA(pal.acc, 0.22 * (1 - k / 24)); g.fill(); }
+  { const a = rad(beam), p = proj(cx + R * Math.sin(a), cy - R * Math.cos(a), 0); g.beginPath(); g.moveTo(cx, cy); g.lineTo(p[0], p[1]); g.strokeStyle = hexA(pal.acc, 0.8); g.lineWidth = 1.5; g.stroke(); }
+  // ping rings while sending
+  if (now < pulseUntil) for (let k = 0; k < 3; k++) { const p = ((now + k * 300) % 900) / 900; ring(p * R * 1.15, hexA(pal.txt, 0.9 * (1 - p)), 3 - 2 * p); }
+  // you
+  { const p = (now % 2200) / 2200; ring(p * R, hexA(pal.txt, 0.6 * (1 - p)), 1); }
+  // ground signals
+  const pillars = [];
+  DEMO.forEach((s, i) => {
+    const d = s.d * (1 + 0.1 * Math.sin(t * 0.6 + i * 1.7));
+    const col = pal.types[s.t];
+    const r = R * Math.sqrt(d / S.range) + 4;
+    if (s.ring) { if (r <= R + 2) ring(r + Math.sin(t * 1.4 + i) * 1.5, hexA(col, 0.45), 1); return; }
+    const a = rad(s.b - hd);
+    if (r > R + 2) { const p = proj(cx + (R - 5) * Math.sin(a), cy - (R - 5) * Math.cos(a), 0); g.beginPath(); g.arc(p[0], p[1], 2.4, 0, 7); g.fillStyle = hexA(col, 0.6); g.fill(); return; }
+    const px = cx + r * Math.sin(a), py = cy - r * Math.cos(a);
+    const gp = proj(px, py, 0), ph = (t * 0.9 + i * 0.37) % 1;
+    g.beginPath(); for (let k = 0; k <= 32; k++) { const aa = k / 32 * 2 * Math.PI, rr = 3 + ph * 22, p = proj(px + rr * Math.sin(aa), py - rr * Math.cos(aa), 0); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.strokeStyle = hexA(col, 0.6 * (1 - ph)); g.lineWidth = 1.2; g.stroke();
+    pillars.push({ s, d, col, gp, py, h: 14 + 46 * s.s, rel: ((s.b - hd) % 360 + 360) % 360 });
+  });
+  pillars.sort((a, b) => a.py - b.py);
+  let lab = 0;
+  g.textAlign = "left";
+  for (const p of pillars) {
+    const ty = p.gp[1] - p.h * cosE * 1.0;
+    const diff = ((beam - p.rel) % 360 + 360) % 360, flare = diff < 40 ? 1 - diff / 40 : 0;
+    const grd = g.createLinearGradient(0, p.gp[1], 0, ty); grd.addColorStop(0, hexA(p.col, 0.2)); grd.addColorStop(1, p.col);
+    g.beginPath(); g.moveTo(p.gp[0], p.gp[1]); g.lineTo(p.gp[0], ty); g.strokeStyle = grd; g.lineWidth = 2 + 1.5 * flare; g.stroke();
+    const sz = 3.5 + 2 * flare;
+    if (flare) { g.beginPath(); g.arc(p.gp[0], ty, sz + 7 * flare, 0, 7); g.fillStyle = hexA(p.col, 0.4 * flare); g.fill(); }
+    g.fillStyle = flare > 0.6 ? "#FFFFFF" : p.col; g.fillRect(p.gp[0] - sz, ty - sz, sz * 2, sz * 2);
+    if (lab++ < 10) { g.font = "700 10px " + mono; g.fillStyle = p.col; g.fillText(p.s.n, p.gp[0] + sz + 4, ty - 2); g.font = "9px " + mono; g.fillStyle = pal.gray; g.fillText("≈" + fmt(p.d) + " · " + p.s.b + "°", p.gp[0] + sz + 4, ty + 9); }
+  }
+  // dome
+  const sc = pal.types[3];
+  g.setLineDash([3, 5]); g.strokeStyle = hexA(sc, 0.55); g.lineWidth = 1; g.beginPath(); g.ellipse(cx, baseY, R, domeRY, 0, 0, 7); g.stroke(); g.setLineDash([]);
+  [30, 60].forEach((e) => { const er = rad(e); g.beginPath(); g.ellipse(cx, baseY - domeH * Math.sin(er), R * Math.cos(er), domeRY * Math.cos(er), 0, 0, 7); g.strokeStyle = hexA(sc, 0.25); g.stroke(); });
+  g.beginPath(); g.ellipse(cx, baseY, R, domeH, 0, Math.PI, 2 * Math.PI); g.strokeStyle = hexA(sc, 0.35); g.stroke();
+  g.setLineDash([2, 4]); g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, baseY - domeH); g.strokeStyle = hexA(pal.txt, 0.3); g.stroke(); g.setLineDash([]);
+  g.font = "8.5px " + mono; g.fillStyle = hexA(sc, 0.8); g.textAlign = "right"; g.fillText("HORIZON", cx + R - 2, baseY - 4); g.textAlign = "left"; g.fillText("ZENITH", cx + 5, baseY - domeH - 4);
+  SATS.forEach((s, i) => {
+    const az = s.az + t * 1.2, el = Math.max(4, s.el + 8 * Math.sin(t * 0.08 + i)), a = rad(az - hd), e = rad(el);
+    const gx = cx + R * Math.cos(e) * Math.sin(a), gy = baseY - domeRY * Math.cos(e) * Math.cos(a), y = gy - domeH * Math.sin(e);
+    g.setLineDash([2, 3]); g.beginPath(); g.moveTo(gx, y); g.lineTo(gx, gy); g.strokeStyle = hexA(sc, 0.35); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.moveTo(gx - 5, y); g.lineTo(gx + 5, y); g.moveTo(gx, y - 5); g.lineTo(gx, y + 5); g.strokeStyle = sc; g.lineWidth = 1.4; g.stroke(); g.lineWidth = 1;
+    const Re = 6371, Hh = 20200, slant = Math.sqrt((Re + Hh) ** 2 - (Re * Math.cos(e)) ** 2) - Re * Math.sin(e);
+    g.font = "8.5px " + mono; g.fillStyle = hexA(sc, 0.9); g.fillText(s.id + " " + Math.round(slant).toLocaleString("de-CH") + " km", gx + 7, y - 3);
+  });
+  // you + heading marker
+  g.fillStyle = "#FFFFFF"; g.fillRect(cx - 3.5, cy - 3.5, 7, 7);
+  // ring distances, vertical column right
+  g.textAlign = "right"; g.font = "9px " + mono;
+  RINGS.slice().reverse().forEach((f, i) => { const y = cy - 19 + i * 13, lbl = fmt(S.range * f); g.fillStyle = hexA(pal.acc, 0.85); g.fillText(lbl, W - 8, y + 3); const tw = g.measureText(lbl).width; g.beginPath(); g.moveTo(W - 8 - tw - 14, y); g.lineTo(W - 8 - tw - 4, y); g.strokeStyle = i === 0 ? pal.accDim : hexA(pal.acc, 0.5); g.setLineDash(i === 0 ? [] : [3, 3]); g.stroke(); g.setLineDash([]); });
+  // readout
+  g.textAlign = "left"; g.font = "700 12px " + mono; g.fillStyle = pal.txt;
+  g.fillText(String(Math.round(hd) % 360).padStart(3, "0") + "° " + card(hd), 12, H - 10);
+  g.font = "9px " + mono; g.fillStyle = hexA(pal.acc, 0.85); g.textAlign = "right";
+  g.fillText((S.headingLive ? "LIVE COMPASS" : "AUTO-TURN") + " · DEMO SIGNALS", W - 8, H - 10);
+}
+function hexA(c, a) {
+  if (c.startsWith("rgba")) return c;
+  const n = parseInt(c.slice(1), 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+}
+
+// ------------------------------------------------------------------ backdrop: violet clouds + power lines (LAYER)
+function drawBackdrop() {
+  const bg = $("bg"), w = innerWidth, h = innerHeight;
+  bg.width = w; bg.height = h;
+  const c = bg.getContext("2d");
+  c.clearRect(0, 0, w, h);
+  if (S.theme !== "layer") return;
+  const sc = 5, bw = Math.ceil(w / sc), bh = Math.ceil(h / sc);
+  const img = c.createImageData(bw, bh);
+  const hash = (x, y, s) => { let v = (x * 374761393 + y * 668265263 + s * 1442695041) | 0; v = Math.imul(v ^ (v >>> 13), 1274126177); v ^= v >>> 16; return (v & 0xFFFFFF) / 0xFFFFFF; };
+  const noise = (x, y, s) => { const xi = Math.floor(x), yi = Math.floor(y); let fx = x - xi, fy = y - yi; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), cc = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s); const top = a + (b - a) * fx, bot = cc + (d - cc) * fx; return top + (bot - top) * fy; };
+  const stops = [[0, [7, 6, 11]], [0.3, [27, 21, 40]], [0.55, [60, 50, 86]], [0.78, [123, 110, 158]], [1, [211, 202, 230]]];
+  const col = (t) => { t = Math.max(0, Math.min(1, t)); for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) { const k = (t - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]); return stops[i - 1][1].map((v, j) => v + (stops[i][1][j] - v) * k); } return stops[4][1]; };
+  const vals = new Float32Array(bw * bh); let mn = 9, mx = -9;
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = 0, amp = 1, f = 4.5 / bw, n = 0; for (let o = 0; o < 5; o++) { v += amp * noise(x * f, y * f * 1.6, 5 + o * 31); n += amp; amp *= 0.52; f *= 2.03; } v /= n; vals[y * bw + x] = v; mn = Math.min(mn, v); mx = Math.max(mx, v); }
+  for (let y = 0; y < bh; y++) { const fy = y / bh, lift = fy > 0.62 ? Math.min(1, (fy - 0.62) / 0.2) : 0; for (let x = 0; x < bw; x++) { let t = (vals[y * bw + x] - mn) / (mx - mn); t = t * t * (3 - 2 * t); const v = t * (0.36 + 0.2 * fy) + 0.04 + lift * t * 0.45; const [r, gg, b] = col(v); const i = (y * bw + x) * 4; img.data[i] = r; img.data[i + 1] = gg; img.data[i + 2] = b; img.data[i + 3] = 255; } }
+  const tmp = document.createElement("canvas"); tmp.width = bw; tmp.height = bh; tmp.getContext("2d").putImageData(img, 0, 0);
+  c.imageSmoothingEnabled = true; c.drawImage(tmp, 0, 0, w, h);
+  // power poles and wires against the lighter band at the bottom
+  c.fillStyle = "#07050B"; c.strokeStyle = "#07050B";
+  const base = h, poles = [[w * 0.14, h * 0.6, 1], [w * 0.86, h * 0.72, 0.65]];
+  const arms = [];
+  for (const [x, top, s] of poles) { c.fillRect(x - 4 * s, top, 8 * s, base - top); const aw = 110 * s, a1 = top + 26 * s; c.fillRect(x - aw / 2, a1, aw, 5 * s); c.fillRect(x - aw * 0.36, a1 + 28 * s, aw * 0.72, 4 * s); for (let k = -2; k <= 2; k++) c.fillRect(x + k * aw / 5 - 1.6 * s, a1 - 8 * s, 3.2 * s, 8 * s); arms.push([x, a1 - 8 * s, aw]); }
+  c.fillRect(poles[0][0] + 4, poles[0][1] + 80, 22, 40);
+  c.lineWidth = 1.3;
+  for (let k = -2; k <= 2; k++) { const [x0, y0, a0] = arms[0], [x1, y1, a1] = arms[1]; const ax = x0 + k * a0 / 5, bx = x1 + k * a1 / 5; c.beginPath(); c.moveTo(-30, y0 - 40 - k * 6); c.quadraticCurveTo(ax / 2, y0 - 6, ax, y0); c.quadraticCurveTo((ax + bx) / 2, Math.max(y0, y1) + h * 0.08 + k * 3, bx, y1); c.quadraticCurveTo(bx + (w - bx) / 2, y1 + h * 0.03, w + 30, y1 + h * 0.02 + k * 5); c.stroke(); }
+  c.font = "700 13px ui-monospace,Menlo,monospace"; c.fillStyle = "rgba(37,27,56,.6)"; c.fillText("ブーーーン", w * 0.42, h * 0.8); c.fillText("ブーン", w * 0.6, h * 0.88);
+}
+function grain() {
+  const gc = $("grain"); gc.width = 900; gc.height = 900; const c = gc.getContext("2d"), im = c.createImageData(900, 900);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = Math.random() < 0.35 ? 255 : 0; }
+  c.putImageData(im, 0, 0); gc.style.width = "200%"; gc.style.height = "200%";
+}
+
+// ------------------------------------------------------------------ boot terminal (real browser checks)
+async function boot() {
+  const el = $("boot");
+  if (S.theme !== "layer") { el.classList.add("gone"); return; }
+  const L = [];
+  const add = (lvl, txt) => L.push({ lvl, txt });
+  const ua = navigator.userAgent;
+  const os = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Mac/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "unknown";
+  const br = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "browser";
+  add("hd", "SIGNAL LAYER web  ·  ch.kvc.signallayer");
+  add("", "K Vibecoded · static page · no server, no tracking");
+  add("", "client " + br + " on " + os + " · " + innerWidth + "×" + innerHeight + " @" + (devicePixelRatio || 1) + "x");
+  add(isSecureContext ? "ok" : "fa", "secure context (https) " + (isSecureContext ? "yes" : "NO · mic and compass blocked"));
+  add("ok", "memory: chat kept in this tab only");
+  add("ok", "theme: LAYER · crt · haze · power lines");
+  add("wa", "radios: browsers cannot scan wlan / bluetooth / cell / gnss");
+  add("ok", "radar: loaded " + DEMO.length + " demo signals · " + SATS.length + " demo satellites");
+  const hasOri = typeof DeviceOrientationEvent !== "undefined";
+  const needsPerm = hasOri && typeof DeviceOrientationEvent.requestPermission === "function";
+  add(hasOri ? (needsPerm ? "wa" : "ok") : "of", "compass: " + (!hasOri ? "no orientation sensor api" : needsPerm ? "needs a tap on COMPASS to allow" : "deviceorientation available"));
+  add(crypto && crypto.subtle ? "ok" : "fa", "webcrypto: " + (crypto && crypto.subtle ? "AES-CTR · HMAC-SHA256 · PBKDF2" : "unavailable"));
+  const AudioC = window.AudioContext || window.webkitAudioContext;
+  add(AudioC ? "ok" : "fa", "audio: " + (AudioC ? "WebAudio ready for 17–20 kHz" : "no WebAudio"));
+  let mic = "unknown";
+  try { const d = await navigator.mediaDevices.enumerateDevices(); mic = d.filter((x) => x.kind === "audioinput").length + " input(s)"; } catch (e) {}
+  let perm = "ask on EAR";
+  try { const q = await navigator.permissions.query({ name: "microphone" }); perm = q.state; } catch (e) {}
+  add(mic.startsWith("0") ? "of" : "ok", "microphone: " + mic + " · permission " + perm);
+  add("of", "bluetooth / wi-fi messaging: android app only");
+  add(S.priv ? (S.key.trim().length >= 4 ? "ok" : "wa") : "ok", "ping: " + (S.priv ? "PRIVATE" + (S.key.trim().length >= 4 ? "" : " · no key set") : "PUBLIC") + " · ultrasound, app-compatible");
+  add("ok", "radar: range " + fmt(S.range) + " · beam 1.4 s · floor tilt 32°");
+  add("", "starting renderer …");
+  add("ok", "Started radar · " + Math.round(screen.width) + " px screen");
+  add("ok", "Started chat · 0 messages");
+  add("pr", "> opening the layer");
+  const t0 = performance.now(), tag = { ok: "[  OK  ]", wa: "[ WARN ]", fa: "[ FAIL ]", of: "[  --  ]" }, cls = { ok: "ok", wa: "wa", fa: "fa", of: "of" };
+  let i = 0, done = false;
+  const finish = () => { if (done) return; done = true; el.classList.add("gone"); setTimeout(() => el.remove(), 600); };
+  el.addEventListener("click", finish);
+  const step = () => {
+    if (done) return;
+    if (i >= L.length) { setTimeout(finish, 900); return; }
+    const l = L[i++], ts = ((performance.now() - t0) / 1000).toFixed(3).padStart(7, " ");
+    const d = document.createElement("div"); d.className = "l";
+    if (l.lvl === "hd") d.innerHTML = '<span class="hd">' + esc(l.txt) + "</span>";
+    else if (l.lvl === "pr") d.innerHTML = '<b>' + esc(l.txt) + '</b><b class="cur">_</b>';
+    else d.innerHTML = '<span class="ts">[' + ts + "]</span> " + (l.lvl ? '<span class="' + cls[l.lvl] + '"><b>' + tag[l.lvl] + "</b></span> " : "") + '<span class="' + (l.lvl === "of" ? "of" : "") + '">' + esc(l.txt) + "</span>";
+    el.insertBefore(d, el.querySelector(".skip"));
+    setTimeout(step, 80);
+  };
+  el.innerHTML = '<div class="skip">tap to skip</div>';
+  step();
+  setInterval(() => { const c = el.querySelector(".cur"); if (c) c.style.visibility = c.style.visibility === "hidden" ? "visible" : "hidden"; }, 400);
+}
+
+// ------------------------------------------------------------------ UI wiring
+function setView(v) {
+  document.querySelectorAll(".view").forEach((x) => x.classList.toggle("on", x.id === "v-" + v));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  if (v === "radar") { requestAnimationFrame(() => { sizeRadar(); renderChat(); }); }
+}
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.v)));
+function applyMode() {
+  $("mode").textContent = S.priv ? "PRIVATE" : "PUBLIC";
+  $("mode").classList.toggle("priv", S.priv);
+  $("msg").placeholder = S.priv ? "encrypted message" : "message to everyone nearby";
+  $("mPub").classList.toggle("on", !S.priv); $("mPriv").classList.toggle("on", S.priv);
+  $("key").style.display = S.priv ? "" : "none"; $("keyInfo").style.display = S.priv ? "" : "none";
+  store.set("priv", S.priv); renderChat(); updateKeyInfo();
+}
+let keyTimer = 0;
+async function updateKeyInfo() {
+  const ki = $("keyInfo");
+  if (S.key.trim().length < 4) { ki.textContent = "enter at least 4 characters · share the key in person"; ki.style.color = "var(--wlan)"; return; }
+  ki.textContent = "…"; await deriveKey();
+  ki.textContent = "KEY ID " + hex([K.hint]) + " · the other phone must show the same ID"; ki.style.color = "var(--cell)"; renderChat();
+}
+$("mode").addEventListener("click", () => { if (!S.priv && S.key.trim().length < 4) { S.priv = true; applyMode(); setView("ping"); $("key").focus(); return; } S.priv = !S.priv; applyMode(); });
+$("mPub").addEventListener("click", () => { S.priv = false; applyMode(); });
+$("mPriv").addEventListener("click", () => { S.priv = true; applyMode(); });
+$("key").value = S.key;
+$("key").addEventListener("input", (e) => { S.key = e.target.value; store.set("key", S.key); K.pass = null; clearTimeout(keyTimer); keyTimer = setTimeout(updateKeyInfo, 450); });
+$("compose").addEventListener("submit", (e) => { e.preventDefault(); const v = $("msg").value.trim(); if (!v) return; $("msg").value = ""; $("msg").blur(); sendSound(v); });
+$("cCompass").addEventListener("click", enableCompass);
+const toggleEar = () => (S.listening ? stopListening() : startListening());
+$("cMic").addEventListener("click", toggleEar);
+$("tMic").addEventListener("click", toggleEar);
+const rangeToPos = (r) => Math.round(Math.log(r / 2) / Math.log(1000) * 1000);
+const NICE = [2, 3, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000];
+$("range").value = rangeToPos(S.range);
+const showRange = () => { $("rangeLbl").textContent = (S.theme === "layer" ? "RANGE " : "Range ") + fmt(S.range); };
+$("range").addEventListener("input", (e) => { let r = 2 * Math.pow(1000, e.target.value / 1000); for (const n of NICE) if (Math.abs(r / n - 1) < 0.09) { r = n; break; } S.range = r; store.set("range", r); showRange(); });
+const THEMES = [["layer", "LAYER", "violet haze, static, humming wires", "linear-gradient(#1B1528,#B7ACD0 60%,#07060B)"], ["glass", "GLASS", "frosted panels over deep colour", "linear-gradient(135deg,#3A6BFF,#6A2A90)"], ["dark", "DARK", "calm graphite, easy on the eyes", "#1B1C21"], ["oled", "OLED", "pure black, minimal, saves battery", "#000;border:1px solid #333"]];
+function renderThemes() {
+  $("themes").innerHTML = THEMES.map(([id, n, d, sw]) => '<button type="button" class="theme' + (S.theme === id ? " on" : "") + '" data-t="' + id + '"><i style="background:' + sw + '"></i><span><b>' + n + (S.theme === id ? "  ●" : "") + "</b><small>" + d + "</small></span></button>").join("");
+  document.querySelectorAll(".theme").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.t)));
+}
+function setTheme(t) {
+  S.theme = t; store.set("theme", t); document.body.dataset.theme = t;
+  $("title").textContent = t === "layer" ? "SIGNAL LAYER" : "Signal Layer";
+  document.querySelector('meta[name="theme-color"]').content = PAL[t].bg;
+  renderThemes(); showRange(); drawBackdrop();
+}
+setInterval(() => { $("clock").textContent = new Date().toTimeString().slice(0, 8); }, 1000);
+addEventListener("resize", () => { sizeRadar(); drawBackdrop(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && S.listening) stopListening(); });
+
+// ------------------------------------------------------------------ start
+setTheme(S.theme);
+applyMode(); updateChips(); grain(); sizeRadar(); renderChat();
+if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") enableCompass();
+boot();
+(function loop(now) { if (!$("v-radar").classList.contains("on")) { requestAnimationFrame(loop); return; } drawRadar(now); requestAnimationFrame(loop); })(performance.now());
+</script>
+</body>
+</html>
