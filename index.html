@@ -428,7 +428,7 @@ function drawRadar(now) {
   const RINGS = [0.1, 0.2, 0.5, 1];
   RINGS.forEach((f, i) => ring(R * Math.sqrt(f), i === 3 ? pal.accDim : hexA(pal.acc, 0.4), 1.2, i === 3 ? [] : [3, 5]));
   // compass ticks
-  for (let a = 0; a < 360; a += 10) { const ar = rad(a - hd), major = a % 30 === 0; const p0 = proj(cx + (R + 3) * Math.sin(ar), cy - (R + 3) * Math.cos(ar), 0), p1 = proj(cx + (R + (major ? 11 : 6)) * Math.sin(ar), cy - (R + (major ? 11 : 6)) * Math.cos(ar), 0); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.strokeStyle = hexA(pal.txt, major ? 0.75 : 0.35); g.lineWidth = major ? 1.5 : 1; g.stroke(); }
+  for (let a = 0; a < 360; a += 10) { if (a % 90 === 0 || a % 90 === 10 || a % 90 === 80) continue; const ar = rad(a - hd), major = a % 30 === 0; const p0 = proj(cx + (R + 3) * Math.sin(ar), cy - (R + 3) * Math.cos(ar), 0), p1 = proj(cx + (R + (major ? 11 : 6)) * Math.sin(ar), cy - (R + (major ? 11 : 6)) * Math.cos(ar), 0); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.strokeStyle = hexA(pal.txt, major ? 0.75 : 0.35); g.lineWidth = major ? 1.5 : 1; g.stroke(); }
   g.font = "700 13px " + mono; g.textAlign = "center";
   ["N", "E", "S", "W"].forEach((l, i) => { const ar = rad(i * 90 - hd), p = proj(cx + (R + 19) * Math.sin(ar), cy - (R + 19) * Math.cos(ar), 0); g.fillStyle = i === 0 ? pal.types[0] : pal.txt; g.fillText(l, p[0], p[1] + 5); });
   // beam
