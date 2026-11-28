@@ -107,12 +107,12 @@ a{color:var(--acc)}
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
       <button class="chip" id="cMic" type="button">EAR OFF</button>
-      <span class="chip" id="cDemo" style="cursor:default">DEMO SIGNALS</span>
+      <button class="chip" id="cDemo" type="button">DEMO OFF</button>
     </div>
   </header>
   <main>
     <section class="view on" id="v-radar" aria-label="Radar and chat">
-      <canvas id="radar" role="img" aria-label="Tilted radar with demo signals and a satellite dome"></canvas>
+      <canvas id="radar" role="img" aria-label="Tilted radar with compass; example signals only in demo mode"></canvas>
       <div class="range"><span>−</span><input type="range" id="range" min="0" max="1000" aria-label="Range"><span>+</span><label id="rangeLbl" for="range">RANGE 50 m</label></div>
       <div id="chat" aria-live="polite"></div>
       <form id="compose" autocomplete="off">
@@ -144,7 +144,7 @@ a{color:var(--acc)}
       <div class="scroll">
         <div class="sec">// WHAT IS REAL HERE</div>
         <p class="note"><b style="color:var(--cell)">Real:</b> your compass heading (on phones), the ultrasound chat, the encryption, all browser checks in the start-up log.</p>
-        <p class="note"><b style="color:#FFC857">Demo:</b> the signals on the radar. Browsers cannot scan Wi-Fi, Bluetooth, mobile cells or satellites, so the radar shows example signals to demonstrate the view. The Android app measures the real ones.</p>
+        <p class="note"><b style="color:#FFC857">Not possible in a browser:</b> scanning Wi-Fi, Bluetooth, mobile cells or satellites. The radar is empty by default; the DEMO chip at the top shows example signals to demonstrate the view. The Android app measures the real ones.</p>
         <div class="sec">// PRIVACY</div>
         <p class="note">No accounts, no tracking, no server: this page is one static file. Messages live only in this tab and disappear when you close it. The microphone is used only while EAR is on.</p>
         <div class="sec">// ABOUT</div>
@@ -173,6 +173,7 @@ const store = {
 const S = {
   theme: store.get("theme", "layer"),
   range: store.get("range", 50),
+  demo: store.get("demo", false),
   priv: store.get("priv", false),
   key: store.get("key", ""),
   heading: 0, headingLive: false,
@@ -377,6 +378,9 @@ function updateChips() {
   m.textContent = S.listening ? "EAR ON" : "EAR OFF";
   m.className = "chip " + (S.listening ? "ok" : "");
   $("tMic").classList.toggle("on", S.listening);
+  const dm = $("cDemo");
+  dm.textContent = S.demo ? "DEMO ON" : "DEMO OFF";
+  dm.className = "chip " + (S.demo ? "warn" : "");
 }
 
 // ------------------------------------------------------------------ demo signals
@@ -435,9 +439,9 @@ function drawRadar(now) {
   if (now < pulseUntil) for (let k = 0; k < 3; k++) { const p = ((now + k * 300) % 900) / 900; ring(p * R * 1.15, hexA(pal.txt, 0.9 * (1 - p)), 3 - 2 * p); }
   // you
   { const p = (now % 2200) / 2200; ring(p * R, hexA(pal.txt, 0.6 * (1 - p)), 1); }
-  // ground signals
+  // ground signals (only in demo mode: browsers cannot read radios)
   const pillars = [];
-  DEMO.forEach((s, i) => {
+  (S.demo ? DEMO : []).forEach((s, i) => {
     const d = s.d * (1 + 0.1 * Math.sin(t * 0.6 + i * 1.7));
     const col = pal.types[s.t];
     const r = R * Math.sqrt(d / S.range) + 4;
@@ -469,7 +473,7 @@ function drawRadar(now) {
   g.beginPath(); g.ellipse(cx, baseY, R, domeH, 0, Math.PI, 2 * Math.PI); g.strokeStyle = hexA(sc, 0.35); g.stroke();
   g.setLineDash([2, 4]); g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, baseY - domeH); g.strokeStyle = hexA(pal.txt, 0.3); g.stroke(); g.setLineDash([]);
   g.font = "8.5px " + mono; g.fillStyle = hexA(sc, 0.8); g.textAlign = "right"; g.fillText("HORIZON", cx + R - 2, baseY - 4); g.textAlign = "left"; g.fillText("ZENITH", cx + 5, baseY - domeH - 4);
-  SATS.forEach((s, i) => {
+  (S.demo ? SATS : []).forEach((s, i) => {
     const az = s.az + t * 1.2, el = Math.max(4, s.el + 8 * Math.sin(t * 0.08 + i)), a = rad(az - hd), e = rad(el);
     const gx = cx + R * Math.cos(e) * Math.sin(a), gy = baseY - domeRY * Math.cos(e) * Math.cos(a), y = gy - domeH * Math.sin(e);
     g.setLineDash([2, 3]); g.beginPath(); g.moveTo(gx, y); g.lineTo(gx, gy); g.strokeStyle = hexA(sc, 0.35); g.stroke(); g.setLineDash([]);
@@ -477,6 +481,12 @@ function drawRadar(now) {
     const Re = 6371, Hh = 20200, slant = Math.sqrt((Re + Hh) ** 2 - (Re * Math.cos(e)) ** 2) - Re * Math.sin(e);
     g.font = "8.5px " + mono; g.fillStyle = hexA(sc, 0.9); g.fillText(s.id + " " + Math.round(slant).toLocaleString("de-CH") + " km", gx + 7, y - 3);
   });
+  if (!S.demo) {
+    g.textAlign = "center"; g.font = "700 11px " + mono; g.fillStyle = hexA(pal.txt, 0.85);
+    g.fillText("NO RADIO DATA IN A BROWSER", cx, cy + R * sinE * 0.55);
+    g.font = "9.5px " + mono; g.fillStyle = hexA(pal.gray, 0.9);
+    g.fillText("real signals: Android app · DEMO = examples", cx, cy + R * sinE * 0.55 + 15);
+  }
   // you + heading marker
   g.fillStyle = "#FFFFFF"; g.fillRect(cx - 3.5, cy - 3.5, 7, 7);
   // ring distances, vertical column right
@@ -486,7 +496,7 @@ function drawRadar(now) {
   g.textAlign = "left"; g.font = "700 12px " + mono; g.fillStyle = pal.txt;
   g.fillText(String(Math.round(hd) % 360).padStart(3, "0") + "° " + card(hd), 12, H - 10);
   g.font = "9px " + mono; g.fillStyle = hexA(pal.acc, 0.85); g.textAlign = "right";
-  g.fillText((S.headingLive ? "LIVE COMPASS" : "AUTO-TURN") + " · DEMO SIGNALS", W - 8, H - 10);
+  g.fillText((S.headingLive ? "LIVE COMPASS" : "AUTO-TURN") + (S.demo ? " · DEMO SIGNALS" : " · NO RADIO DATA"), W - 8, H - 10);
 }
 function hexA(c, a) {
   if (c.startsWith("rgba")) return c;
@@ -543,7 +553,7 @@ async function boot() {
   add("ok", "memory: chat kept in this tab only");
   add("ok", "theme: LAYER · crt · haze · power lines");
   add("wa", "radios: browsers cannot scan wlan / bluetooth / cell / gnss");
-  add("ok", "radar: loaded " + DEMO.length + " demo signals · " + SATS.length + " demo satellites");
+  add(S.demo ? "wa" : "of", S.demo ? "radar: demo on · " + DEMO.length + " example signals · " + SATS.length + " example satellites" : "radar: demo off · compass and chat only");
   const hasOri = typeof DeviceOrientationEvent !== "undefined";
   const needsPerm = hasOri && typeof DeviceOrientationEvent.requestPermission === "function";
   add(hasOri ? (needsPerm ? "wa" : "ok") : "of", "compass: " + (!hasOri ? "no orientation sensor api" : needsPerm ? "needs a tap on COMPASS to allow" : "deviceorientation available"));
@@ -611,6 +621,7 @@ $("key").value = S.key;
 $("key").addEventListener("input", (e) => { S.key = e.target.value; store.set("key", S.key); K.pass = null; clearTimeout(keyTimer); keyTimer = setTimeout(updateKeyInfo, 450); });
 $("compose").addEventListener("submit", (e) => { e.preventDefault(); const v = $("msg").value.trim(); if (!v) return; $("msg").value = ""; $("msg").blur(); sendSound(v); });
 $("cCompass").addEventListener("click", enableCompass);
+$("cDemo").addEventListener("click", () => { S.demo = !S.demo; store.set("demo", S.demo); updateChips(); });
 const toggleEar = () => (S.listening ? stopListening() : startListening());
 $("cMic").addEventListener("click", toggleEar);
 $("tMic").addEventListener("click", toggleEar);
