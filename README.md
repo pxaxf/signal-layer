@@ -18,3 +18,6 @@ Live: https://pxaxf.github.io/signal-layer/
 
 ## 1.0.24
 - LIGHT theme (light mode) in the app and on the web.
+
+## 1.0.25
+- App-to-app updates over Bluetooth LE (website build): SEND UPDATE › BLE APP offers the app for 3 minutes; nearby phones with 1.0.25+ download it, check checksum and developer signature, and open the Android installer.
