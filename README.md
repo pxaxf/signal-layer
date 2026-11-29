@@ -9,3 +9,9 @@ Live: https://pxaxf.github.io/signal-layer/
 - Chat over **ultrasound** (17–20 kHz) in PUBLIC or PRIVATE (AES-128-CTR + HMAC-SHA256, key via PBKDF2) mode. Same format as the Android app, so app and website can message each other.
 - Themes: LAYER, GLASS, DARK, OLED. Terminal start-up log with real browser checks in LAYER.
 - One static file, no server, no tracking. Messages live only in the open tab.
+
+## 1.0.23
+- Map (MAP ▸ on the radar): GRID, HEAT and TRAIL views from your GPS position; optional STREET (© OpenStreetMap contributors) and SATELLITE (Sentinel-2 cloudless by EOX, s2maps.eu) tiles, loaded only when chosen.
+- ALLOW ALL: one sheet asks for GPS, compass/motion, microphone and notifications.
+- Themes: FRONTLINE, SYNC, PALE, CYBERPUNK.
+- Android app download: `SignalLayer.apk` (ch.kvc.signallayer, K Vibecoded).
