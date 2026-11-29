@@ -21,3 +21,6 @@ Live: https://pxaxf.github.io/signal-layer/
 
 ## 1.0.25
 - App-to-app updates over Bluetooth LE (website build): SEND UPDATE › BLE APP offers the app for 3 minutes; nearby phones with 1.0.25+ download it, check checksum and developer signature, and open the Android installer.
+
+## 1.0.26
+- One SETTINGS tab (app and web) with sections MESSAGES · LOOK · MAP · ACCESS · APP; bottom bar is now RADAR · LIST · SWEEP · SETTINGS (web: RADAR · SETTINGS).

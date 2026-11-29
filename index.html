@@ -71,6 +71,18 @@ body[data-theme=layer] h1{text-shadow:1.2px 0 rgba(217,204,255,.3),-1.2px 0 rgba
 main{flex:1;min-height:0;position:relative}
 .view{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
 .view.on{display:flex}
+#setBar{position:absolute;left:0;right:0;top:0;height:46px;display:none;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 10px 4px;z-index:2}
+main.settings #setBar{display:grid}
+main.settings .view.sv{top:46px}
+#setBar button{border:1.2px solid var(--dim);background:var(--panel);color:var(--txt);font:700 10px var(--font);letter-spacing:.06em;border-radius:calc(var(--r)/2 + 2px);cursor:pointer;padding:0 2px;white-space:nowrap;overflow:hidden}
+#setBar button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.plist li{display:flex;justify-content:space-between;gap:10px;font-size:12px;border:1px solid var(--line);padding:8px 10px;border-radius:var(--r);background:var(--panel)}
+.plist li small{display:block;color:var(--gray);font-size:10px;margin-top:2px}
+.plist li i{font-style:normal;font-size:10px;font-weight:700;white-space:nowrap;align-self:center}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opts button{height:40px;border:1.2px solid var(--acc);background:transparent;color:var(--acc);font:700 11px var(--font);letter-spacing:.06em;border-radius:calc(var(--r)/2 + 2px);cursor:pointer}
+.opts button.on{background:var(--acc);color:var(--on)}
 #radar{width:100%;height:clamp(300px,50vh,560px);display:block;touch-action:none;flex:none}
 .range{display:flex;align-items:center;gap:10px;padding:0 18px 4px;flex:none}
 .range label{font-size:10px;color:var(--gray);min-width:94px;text-align:right}
@@ -119,7 +131,7 @@ body[data-theme=layer] .scroll{background:rgba(10,8,16,.75)}
 .theme i{width:100%;height:64px;flex:none;display:block;border-radius:8px}
 .theme b{display:block;font-size:14px;letter-spacing:.1em}
 .theme small{color:var(--gray);font-size:11px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));flex:none}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));flex:none}
 body[data-theme=layer] nav{background:rgba(10,8,16,.92)}
 nav button{height:44px;border:1px solid var(--dim);background:transparent;color:var(--txt);font:700 11px var(--font);letter-spacing:.12em;border-radius:var(--r);cursor:pointer}
 nav button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
@@ -143,7 +155,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.25 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.26 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -153,7 +165,10 @@ a{color:var(--acc)}
       <button class="chip warn" id="cAllow" type="button">ALLOW ALL</button>
     </div>
   </header>
-  <main>
+  <main id="main">
+    <div id="setBar" role="tablist" aria-label="Settings sections">
+      <button type="button" data-s="ping">MESSAGES</button><button type="button" data-s="theme">LOOK</button><button type="button" data-s="map">MAP</button><button type="button" data-s="access">ACCESS</button><button type="button" data-s="about">APP</button>
+    </div>
     <section class="view on" id="v-radar" aria-label="Radar and chat">
       <div class="stage" id="stage">
         <canvas id="radar" role="img" aria-label="Tilted radar with compass; example signals only in demo mode"></canvas>
@@ -171,7 +186,7 @@ a{color:var(--acc)}
         <button class="btn" id="send" type="submit">SEND</button>
       </form>
     </section>
-    <section class="view" id="v-ping" aria-label="Ping settings">
+    <section class="view sv" id="v-ping" aria-label="Message settings">
       <div class="scroll">
         <div class="sec">// MODE</div>
         <div class="seg"><button type="button" id="mPub">PUBLIC</button><button type="button" id="mPriv">PRIVATE · ENCRYPTED</button></div>
@@ -184,13 +199,34 @@ a{color:var(--acc)}
         <p class="note">Bluetooth, Wi-Fi Aware, Wi-Fi Direct and flashlight need the Android app: browsers are not allowed to send or receive those. Turn the volume up for ultrasound; small kids and pets may hear a faint whine.</p>
       </div>
     </section>
-    <section class="view" id="v-theme" aria-label="Themes">
+    <section class="view sv" id="v-theme" aria-label="Themes">
       <div class="scroll">
         <div class="sec">// SELECT THEME</div>
         <div class="themes" id="themes"></div>
       </div>
     </section>
-    <section class="view" id="v-about" aria-label="About">
+    <section class="view sv" id="v-map" aria-label="Map settings">
+      <div class="scroll">
+        <div class="sec">// MAP BACKGROUND</div>
+        <div class="opts" id="optBase"><button type="button" data-b="off">OFFLINE</button><button type="button" data-b="street">STREET</button><button type="button" data-b="satellite">SATELLITE</button></div>
+        <div class="sec">// MAP VIEW</div>
+        <div class="opts" id="optView"><button type="button" data-w="grid">GRID</button><button type="button" data-w="heat">HEAT</button><button type="button" data-w="trail">TRAIL</button></div>
+        <p class="note">GRID: where signals probably are, with a circle for how sure that is · HEAT: where the radio is strongest · TRAIL: your path, brighter where more was around.</p>
+        <p class="note">OFFLINE draws only a grid. STREET (© OpenStreetMap contributors) and SATELLITE (Sentinel-2 cloudless by EOX, s2maps.eu) load map tiles while the map is open; those services then see which area you are looking at.</p>
+        <button class="btn" type="button" id="openMap">OPEN THE MAP</button>
+      </div>
+    </section>
+    <section class="view sv" id="v-access" aria-label="Permissions">
+      <div class="scroll">
+        <div class="sec">// PERMISSIONS</div>
+        <p class="note">Used only in this tab, live. Nothing is recorded, stored on a server or shared.</p>
+        <ul id="accList" class="plist"></ul>
+        <p></p>
+        <button class="btn" type="button" id="accAll">ALLOW ALL</button>
+        <p class="note">If something shows BLOCKED, allow it in your browser's site settings (the lock or settings icon next to the address), then reload.</p>
+      </div>
+    </section>
+    <section class="view sv" id="v-about" aria-label="App">
       <div class="scroll">
         <div class="sec">// WHAT IS REAL HERE</div>
         <p class="note"><b style="color:var(--cell)">Real:</b> your compass heading (on phones), the ultrasound chat, the encryption, all browser checks in the start-up log.</p>
@@ -198,7 +234,8 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.25)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.26)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <p class="note"><button class="chip" type="button" id="aboutAllow">ALLOW ACCESS…</button></p>
         <div class="sec">// PRIVACY</div>
         <p class="note">No accounts, no analytics, no server of ours: this page is one static file. Messages, your position and your path live only in this tab and disappear when you close it. The microphone is used only while EAR is on.</p>
@@ -209,16 +246,14 @@ a{color:var(--acc)}
   </main>
   <nav aria-label="Sections">
     <button type="button" data-v="radar" class="on">RADAR</button>
-    <button type="button" data-v="ping">PING</button>
-    <button type="button" data-v="theme">THEME</button>
-    <button type="button" data-v="about">ABOUT</button>
+    <button type="button" data-v="settings">⚙ SETTINGS</button>
   </nav>
 </div>
 <div id="perm" role="dialog" aria-modal="true" aria-labelledby="permT">
   <div class="card">
     <h2 id="permT">ALLOW ACCESS</h2>
     <p class="note">Signal Layer web uses these only in this tab, live. Nothing is recorded, stored on a server or shared.</p>
-    <ul id="permList"></ul>
+    <ul id="permList" class="plist"></ul>
     <button class="btn" id="permAll" type="button">ALLOW ALL</button>
     <button class="chip" id="permLater" type="button" style="align-self:center">NOT NOW</button>
   </div>
@@ -347,7 +382,7 @@ const START_F = 17100, BASE_F = 17400, STEP_F = 150;
 const tone = (i) => (i < 16 ? BASE_F + STEP_F * i : START_F);
 let muteUntil = 0, sendingUntil = 0;
 async function sendSound(text) {
-  if (S.priv && !(await deriveKey())) { addMsg({ sys: true, text: "enter a shared key (4+ characters) in PING first" }); setView("ping"); return; }
+  if (S.priv && !(await deriveKey())) { addMsg({ sys: true, text: "enter a shared key (4+ characters) in SETTINGS › MESSAGES first" }); setView("ping"); return; }
   const data = await buildFrame(text, 40);
   const frame = [data.length, ...data]; frame.push(frame.reduce((a, b) => a + b, 0) & 255);
   const ctx = audio(), sr = ctx.sampleRate;
@@ -871,7 +906,7 @@ function renderPerms() {
   if (GEO.fix) PS.gps = "ok"; else if (GEO.err === 1) PS.gps = "no";
   if (S.headingLive) PS.compass = "ok";
   const lab = { ok: ["ALLOWED", "g"], no: ["BLOCKED · browser settings", "d"], na: ["NOT ON THIS DEVICE", "q"], "?": ["NOT YET", "q"] };
-  $("permList").innerHTML = PERMS.map(([k, n, d]) => "<li><span><b>" + n + "</b><small>" + d + "</small></span><i class=\"" + lab[PS[k]][1] + "\">" + (k === "net" ? "ON DEMAND" : lab[PS[k]][0]) + "</i></li>").join("");
+  $("permList").innerHTML = $("accList").innerHTML = PERMS.map(([k, n, d]) => "<li><span><b>" + n + "</b><small>" + d + "</small></span><i class=\"" + lab[PS[k]][1] + "\">" + (k === "net" ? "ON DEMAND" : lab[PS[k]][0]) + "</i></li>").join("");
   const all = ["gps", "compass", "mic", "notif"].every((k) => PS[k] === "ok" || PS[k] === "na");
   $("cAllow").style.display = all ? "none" : "";
 }
@@ -901,12 +936,30 @@ $("aboutAllow").addEventListener("click", showPerms);
 $("cGps").addEventListener("click", () => { startGeo(); if (!GEO.fix) showPerms(); });
 
 // ------------------------------------------------------------------ UI wiring
+// Settings: one tab with five sections (MESSAGES · LOOK · MAP · ACCESS · APP).
+const SECTIONS = ["ping", "theme", "map", "access", "about"];
 function setView(v) {
+  if (v === "settings") v = store.get("setView", "ping");
+  const inSettings = SECTIONS.includes(v);
+  if (inSettings) store.set("setView", v);
+  $("main").classList.toggle("settings", inSettings);
+  document.querySelectorAll("#setBar button").forEach((b) => b.classList.toggle("on", b.dataset.s === v));
   document.querySelectorAll(".view").forEach((x) => x.classList.toggle("on", x.id === "v-" + v));
-  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === (inSettings ? "settings" : v)));
+  if (v === "access") refreshPermState();
+  if (v === "map") syncMapOpts();
   if (v === "radar") { requestAnimationFrame(() => { sizeRadar(); renderChat(); }); }
 }
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.v)));
+document.querySelectorAll("#setBar button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.s)));
+function syncMapOpts() {
+  document.querySelectorAll("#optBase button").forEach((b) => b.classList.toggle("on", b.dataset.b === MAPV.base));
+  document.querySelectorAll("#optView button").forEach((b) => b.classList.toggle("on", b.dataset.w === MAPV.view));
+}
+document.querySelectorAll("#optBase button").forEach((b) => b.addEventListener("click", () => { MAPV.base = b.dataset.b; store.set("mapBase", MAPV.base); applyMapUi(); syncMapOpts(); }));
+document.querySelectorAll("#optView button").forEach((b) => b.addEventListener("click", () => { MAPV.view = b.dataset.w; store.set("mapView", MAPV.view); heatAt = 0; applyMapUi(); syncMapOpts(); }));
+$("openMap").addEventListener("click", () => { setView("radar"); MAPV.on = true; startGeo(); applyMapUi(); });
+$("accAll").addEventListener("click", allowAll);
 function applyMode() {
   $("mode").textContent = S.priv ? "PRIVATE" : "PUBLIC";
   $("mode").classList.toggle("priv", S.priv);
