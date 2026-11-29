@@ -74,6 +74,22 @@ main{flex:1;min-height:0;position:relative}
 #setBar{position:absolute;left:0;right:0;top:0;height:46px;display:none;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 10px 4px;z-index:2}
 main.settings #setBar{display:grid}
 main.settings .view.sv{top:46px}
+/* Wide screens (unfolded foldables, tablets, landscape): radar left, settings right, a gap where the fold is. */
+@media (min-width:600px){
+  #app{max-width:none}
+  nav{display:none !important}
+  #setBar{display:grid !important;left:calc(50% + 7px);right:0;padding-right:10px}
+  #v-radar{display:flex !important;position:absolute;left:0;right:calc(50% + 7px);top:0;bottom:0}
+  .view.sv{left:calc(50% + 7px);right:0;top:46px !important}
+  .view.sv .scroll{padding-right:10px}
+  header{padding-left:16px;padding-right:16px}
+}
+/* Wide but short (phone in landscape): the left pane scrolls so the chat and message box stay reachable. */
+@media (min-width:600px) and (max-height:560px){
+  #v-radar{overflow-y:auto}
+  #v-radar #chat{min-height:160px;flex:none}
+  #radar{height:clamp(220px,62vh,420px)}
+}
 #setBar button{border:1.2px solid var(--dim);background:var(--panel);color:var(--txt);font:700 10px var(--font);letter-spacing:.06em;border-radius:calc(var(--r)/2 + 2px);cursor:pointer;padding:0 2px;white-space:nowrap;overflow:hidden}
 #setBar button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -155,7 +171,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.26 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.27 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -234,7 +250,7 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.26)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.27)</a>. Android asks once to allow installing apps from your browser.</p>
         <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <p class="note"><button class="chip" type="button" id="aboutAllow">ALLOW ACCESS…</button></p>
         <div class="sec">// PRIVACY</div>
@@ -938,8 +954,9 @@ $("cGps").addEventListener("click", () => { startGeo(); if (!GEO.fix) showPerms(
 // ------------------------------------------------------------------ UI wiring
 // Settings: one tab with five sections (MESSAGES · LOOK · MAP · ACCESS · APP).
 const SECTIONS = ["ping", "theme", "map", "access", "about"];
+const WIDE = window.matchMedia("(min-width: 600px)");
 function setView(v) {
-  if (v === "settings") v = store.get("setView", "ping");
+  if (v === "settings" || (v === "radar" && WIDE.matches)) v = store.get("setView", "ping");
   const inSettings = SECTIONS.includes(v);
   if (inSettings) store.set("setView", v);
   $("main").classList.toggle("settings", inSettings);
@@ -948,10 +965,14 @@ function setView(v) {
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === (inSettings ? "settings" : v)));
   if (v === "access") refreshPermState();
   if (v === "map") syncMapOpts();
-  if (v === "radar") { requestAnimationFrame(() => { sizeRadar(); renderChat(); }); }
+  if (v === "radar" || WIDE.matches) { requestAnimationFrame(() => { sizeRadar(); renderChat(); }); }
 }
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.v)));
 document.querySelectorAll("#setBar button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.s)));
+// Folding / unfolding or rotating switches between one and two panes without reloading.
+const onWide = () => { setView(WIDE.matches ? store.get("setView", "ping") : "radar"); requestAnimationFrame(sizeRadar); };
+if (WIDE.addEventListener) WIDE.addEventListener("change", onWide); else if (WIDE.addListener) WIDE.addListener(onWide);
+if (WIDE.matches) setTimeout(onWide, 0);
 function syncMapOpts() {
   document.querySelectorAll("#optBase button").forEach((b) => b.classList.toggle("on", b.dataset.b === MAPV.base));
   document.querySelectorAll("#optView button").forEach((b) => b.classList.toggle("on", b.dataset.w === MAPV.view));
@@ -1012,7 +1033,7 @@ applyMode(); updateChips(); grain(); sizeRadar(); renderChat();
 if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") enableCompass();
 boot();
 applyMapUi(); updateChips();
-(function loop(now) { if (!$("v-radar").classList.contains("on")) { requestAnimationFrame(loop); return; } if (MAPV.on) drawMap(now); else drawRadar(now); requestAnimationFrame(loop); })(performance.now());
+(function loop(now) { if (!$("v-radar").classList.contains("on") && !WIDE.matches) { requestAnimationFrame(loop); return; } if (MAPV.on) drawMap(now); else drawRadar(now); requestAnimationFrame(loop); })(performance.now());
 </script>
 </body>
 </html>

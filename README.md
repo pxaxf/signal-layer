@@ -24,3 +24,6 @@ Live: https://pxaxf.github.io/signal-layer/
 
 ## 1.0.26
 - One SETTINGS tab (app and web) with sections MESSAGES · LOOK · MAP · ACCESS · APP; bottom bar is now RADAR · LIST · SWEEP · SETTINGS (web: RADAR · SETTINGS).
+
+## 1.0.27
+- Foldables and wide screens: two panes (radar left, list / settings / details right) with a gap at the fold; folding, unfolding and theme changes keep the chat.
