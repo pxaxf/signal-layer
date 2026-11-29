@@ -15,3 +15,6 @@ Live: https://pxaxf.github.io/signal-layer/
 - ALLOW ALL: one sheet asks for GPS, compass/motion, microphone and notifications.
 - Themes: FRONTLINE, SYNC, PALE, CYBERPUNK.
 - Android app download: `SignalLayer.apk` (ch.kvc.signallayer, K Vibecoded).
+
+## 1.0.24
+- LIGHT theme (light mode) in the app and on the web.

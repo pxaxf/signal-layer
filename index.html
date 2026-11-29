@@ -11,6 +11,11 @@
 body[data-theme=glass]{--bg:#0A0F24;--panel:rgba(255,255,255,.12);--line:rgba(255,255,255,.24);--acc:#8FD3FF;--accDim:rgba(143,211,255,.6);--gray:#CAD3E8;--dim:rgba(255,255,255,.33);--on:#0A0F24;--r:16px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#FF6FA5;--cell:#6BFFB5;--sat:#FFD25E}
 body[data-theme=dark]{--bg:#121317;--panel:#1B1C21;--line:#2C2E35;--acc:#FF5A66;--accDim:#8A3A44;--gray:#AEB0BA;--dim:#4A4C55;--on:#121317;--r:10px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#FF4D5E;--cell:#B6FF3C;--sat:#4FD2FF}
 body[data-theme=oled]{--bg:#000;--panel:#000;--line:#1C1C1C;--acc:#FFFFFF;--accDim:#262626;--gray:#8A8A8A;--dim:#2A2A2A;--on:#000;--r:6px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#FF3B4A;--cell:#A8FF3C;--sat:#4FD8FF}
+body[data-theme=light]{--bg:#F3F4F7;--panel:rgba(255,255,255,.95);--line:#D5D9E2;--acc:#5236E8;--accDim:#B4A9F5;--txt:#14161B;--gray:#4B5262;--dim:#BAC0CC;--on:#FFFFFF;--r:12px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#D81E5B;--ble:#14161B;--cell:#0B8A55;--sat:#1E6FD9;color-scheme:light}
+body[data-theme=light] header{margin:6px 8px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 10px rgba(20,22,27,.06)}
+body[data-theme=light] .msg{background:rgba(20,22,27,.04)}
+body[data-theme=light] .wa,body[data-theme=light] .q,body[data-theme=light] .chip.warn{color:#B26A00;border-color:#B26A00}
+body[data-theme=light] .ok,body[data-theme=light] .g{color:#0B8A55}
 body[data-theme=frontline]{--bg:#0B0E13;--panel:rgba(20,26,34,.9);--line:#2A3442;--acc:#FFA726;--accDim:#7A5420;--gray:#B7C2CF;--dim:#3A4554;--on:#0B0E13;--r:2px;--font:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;--wlan:#FF6A3D;--ble:#F4F7FA;--cell:#39E1FF;--sat:#FFD54A}
 body[data-theme=sync]{--bg:#100818;--panel:rgba(26,15,38,.9);--line:#3B2652;--acc:#9BE34A;--accDim:#4E7A2A;--gray:#C7B8E0;--dim:#4A3866;--on:#100818;--r:0px;--font:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;--wlan:#FF7A1A;--ble:#F3EEFF;--cell:#9BE34A;--sat:#B98CFF}
 body[data-theme=pale]{--bg:#0D1522;--panel:rgba(20,32,51,.85);--line:#2B3B55;--acc:#B7D3FF;--accDim:#5A6F92;--gray:#C3CFE2;--dim:#3D4C66;--on:#0D1522;--r:12px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#FF4057;--ble:#FFFFFF;--cell:#9EEBFF;--sat:#C9D4FF}
@@ -138,7 +143,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.23 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.24 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -193,7 +198,7 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.23)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.24)</a>. Android asks once to allow installing apps from your browser.</p>
         <p class="note"><button class="chip" type="button" id="aboutAllow">ALLOW ACCESS…</button></p>
         <div class="sec">// PRIVACY</div>
         <p class="note">No accounts, no analytics, no server of ours: this page is one static file. Messages, your position and your path live only in this tab and disappear when you close it. The microphone is used only while EAR is on.</p>
@@ -247,6 +252,7 @@ const PAL = {
   sync: { bg: "#100818", acc: "#9BE34A", accDim: "#4E7A2A", txt: "#F3EEFF", gray: "#C7B8E0", dim: "#4A3866", types: ["#FF7A1A", "#F3EEFF", "#9BE34A", "#B98CFF"], back: 0.55, mono: false },
   pale: { bg: "#0D1522", acc: "#B7D3FF", accDim: "#5A6F92", txt: "#FFFFFF", gray: "#C3CFE2", dim: "#3D4C66", types: ["#FF4057", "#FFFFFF", "#9EEBFF", "#C9D4FF"], back: 0.5, mono: false },
   cyber: { bg: "#07060C", acc: "#FCEE0A", accDim: "#7A7406", txt: "#EFFFFF", gray: "#B9C3D6", dim: "#3B3550", types: ["#FF2A6D", "#EFFFFF", "#05D9E8", "#B967FF"], back: 0.75, mono: true },
+  light: { bg: "#F3F4F7", acc: "#5236E8", accDim: "#B4A9F5", txt: "#14161B", gray: "#4B5262", dim: "#BAC0CC", types: ["#D81E5B", "#14161B", "#0B8A55", "#1E6FD9"], back: 0, mono: false, light: true },
   oled: { bg: "#000000", acc: "#FFFFFF", accDim: "#262626", txt: "#FFFFFF", gray: "#8A8A8A", dim: "#2A2A2A", types: ["#FF3B4A", "#FFFFFF", "#A8FF3C", "#4FD8FF"], back: 0, mono: false },
 };
 const P = () => PAL[S.theme] || PAL.layer;
@@ -532,7 +538,7 @@ function drawRadar(now) {
     g.beginPath(); g.moveTo(p.gp[0], p.gp[1]); g.lineTo(p.gp[0], ty); g.strokeStyle = grd; g.lineWidth = 2 + 1.5 * flare; g.stroke();
     const sz = 3.5 + 2 * flare;
     if (flare) { g.beginPath(); g.arc(p.gp[0], ty, sz + 7 * flare, 0, 7); g.fillStyle = hexA(p.col, 0.4 * flare); g.fill(); }
-    g.fillStyle = flare > 0.6 ? "#FFFFFF" : p.col; g.fillRect(p.gp[0] - sz, ty - sz, sz * 2, sz * 2);
+    g.fillStyle = flare > 0.6 ? P().txt : p.col; g.fillRect(p.gp[0] - sz, ty - sz, sz * 2, sz * 2);
     if (lab++ < 10) { g.font = "700 10px " + mono; g.fillStyle = p.col; g.fillText(p.s.n, p.gp[0] + sz + 4, ty - 2); g.font = "9px " + mono; g.fillStyle = pal.gray; g.fillText("≈" + fmt(p.d) + " · " + p.s.b + "°", p.gp[0] + sz + 4, ty + 9); }
   }
   // dome
@@ -557,7 +563,7 @@ function drawRadar(now) {
     g.fillText("real signals: Android app · DEMO = examples", cx, cy + R * sinE * 0.55 + 15);
   }
   // you + heading marker
-  g.fillStyle = "#FFFFFF"; g.fillRect(cx - 3.5, cy - 3.5, 7, 7);
+  g.fillStyle = P().txt; g.fillRect(cx - 3.5, cy - 3.5, 7, 7);
   // ring distances, vertical column right
   g.textAlign = "right"; g.font = "9px " + mono;
   RINGS.slice().reverse().forEach((f, i) => { const y = cy - 19 + i * 13, lbl = fmt(S.range * f); g.fillStyle = hexA(pal.acc, 0.85); g.fillText(lbl, W - 8, y + 3); const tw = g.measureText(lbl).width; g.beginPath(); g.moveTo(W - 8 - tw - 14, y); g.lineTo(W - 8 - tw - 4, y); g.strokeStyle = i === 0 ? pal.accDim : hexA(pal.acc, 0.5); g.setLineDash(i === 0 ? [] : [3, 3]); g.stroke(); g.setLineDash([]); });
@@ -578,7 +584,7 @@ function drawBackdrop() {
   bg.width = w; bg.height = h;
   const c = bg.getContext("2d");
   c.clearRect(0, 0, w, h);
-  if (S.theme === "frontline" || S.theme === "sync" || S.theme === "pale" || S.theme === "cyber") { art(c, w, h); return; }
+  if (S.theme === "frontline" || S.theme === "sync" || S.theme === "pale" || S.theme === "cyber" || S.theme === "light") { art(c, w, h); return; }
   if (S.theme !== "layer") return;
   const sc = 5, bw = Math.ceil(w / sc), bh = Math.ceil(h / sc);
   const img = c.createImageData(bw, bh);
@@ -607,6 +613,11 @@ function art(c, w, h) {
   const grad = (a, b) => { const g0 = c.createLinearGradient(0, 0, 0, h); g0.addColorStop(0, a); g0.addColorStop(1, b); c.fillStyle = g0; c.fillRect(0, 0, w, h); };
   const glow = (x, y, r, col) => { const g0 = c.createRadialGradient(x, y, 0, x, y, r); g0.addColorStop(0, col); g0.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g0; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  if (t === "light") {
+    grad("#F7F8FA", "#E9ECF2"); glow(w * 0.9, h * 0.08, w * 0.8, "rgba(82,54,232,.13)"); glow(w * 0.1, h * 0.92, w * 0.8, "rgba(11,138,85,.1)");
+    c.fillStyle = "rgba(20,22,27,.11)"; for (let y = 9; y < h; y += 18) for (let x = 9; x < w; x += 18) c.fillRect(x, y, 1.4, 1.4);
+    return;
+  }
   if (t === "frontline") {
     grad("#0B0E13", "#131A24"); glow(w * 0.1, h * 0.85, w * 0.9, "rgba(57,225,255,.18)"); glow(w * 0.95, h * 0.1, w * 0.7, "rgba(255,167,38,.14)");
     c.strokeStyle = "rgba(255,255,255,.06)"; c.lineWidth = 1;
@@ -800,7 +811,7 @@ function drawMap(now) {
   if (tr.length > 1) {
     if (MAPV.view === "trail") { c.lineWidth = 6; c.lineCap = "round";
       for (let i = 1; i < tr.length; i++) { const v = tr[i][2]; c.strokeStyle = v < 0.5 ? hexA(p.acc.startsWith("#") ? p.acc : "#ffffff", 0.25 + v) : p.txt; c.beginPath(); c.moveTo(X(tr[i - 1][0]), Y(tr[i - 1][1])); c.lineTo(X(tr[i][0]), Y(tr[i][1])); c.stroke(); }
-    } else { c.lineWidth = 2; c.strokeStyle = "rgba(255,255,255,.45)"; c.beginPath(); c.moveTo(X(tr[0][0]), Y(tr[0][1])); for (const q of tr) c.lineTo(X(q[0]), Y(q[1])); c.stroke(); }
+    } else { c.lineWidth = 2; c.strokeStyle = hexA(p.txt, 0.45); c.beginPath(); c.moveTo(X(tr[0][0]), Y(tr[0][1])); for (const q of tr) c.lineTo(X(q[0]), Y(q[1])); c.stroke(); }
   }
   // markers + labels
   const placed = [[0, 0, W, 36]];
@@ -812,7 +823,7 @@ function drawMap(now) {
     if (r[2] > W - 4 || placed.some((q) => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]))) continue;
     placed.push(r); c.fillStyle = hexA(p.bg, 0.63); c.fillRect(r[0] - 2, r[1], tw + 4, 16); c.fillStyle = p.types[d.t]; c.fillText(d.n, r[0], d.sy); }
   // you
-  if (GEO.fix && !isNaN(GEO.acc)) { c.fillStyle = "rgba(255,255,255,.11)"; c.beginPath(); c.arc(mx, my, GEO.acc / m, 0, 7); c.fill(); }
+  if (GEO.fix && !isNaN(GEO.acc)) { c.fillStyle = hexA(p.txt, 0.11); c.beginPath(); c.arc(mx, my, GEO.acc / m, 0, 7); c.fill(); }
   const a = S.heading * Math.PI / 180, ar = 11; c.fillStyle = p.txt; c.beginPath();
   c.moveTo(mx + Math.sin(a) * ar, my - Math.cos(a) * ar); c.lineTo(mx + Math.sin(a + 2.5) * ar * 0.7, my - Math.cos(a + 2.5) * ar * 0.7); c.lineTo(mx, my); c.lineTo(mx + Math.sin(a - 2.5) * ar * 0.7, my - Math.cos(a - 2.5) * ar * 0.7); c.closePath(); c.fill();
   // status
@@ -927,7 +938,7 @@ const NICE = [2, 3, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 100
 $("range").value = rangeToPos(S.range);
 const showRange = () => { $("rangeLbl").textContent = (S.theme === "layer" ? "RANGE " : "Range ") + fmt(S.range); };
 $("range").addEventListener("input", (e) => { let r = 2 * Math.pow(1000, e.target.value / 1000); for (const n of NICE) if (Math.abs(r / n - 1) < 0.09) { r = n; break; } S.range = r; store.set("range", r); showRange(); });
-const THEMES = [["layer", "LAYER", "violet haze, static, humming wires", "linear-gradient(#1B1528,#B7ACD0 60%,#07060B)"], ["glass", "GLASS", "frosted panels over deep colour", "linear-gradient(135deg,#3A6BFF,#6A2A90)"], ["dark", "DARK", "calm graphite, easy on the eyes", "#1B1C21"], ["oled", "OLED", "pure black, minimal, saves battery", "#000;border:1px solid #333"], ["frontline", "FRONTLINE", "tactical HUD, amber + cyan, hard edges", "linear-gradient(135deg,#131A24,#0B0E13 60%,#FFA726)"], ["sync", "SYNC", "purple + acid green, warning orange, hex grid", "linear-gradient(160deg,#1E0C30,#100818 60%,#9BE34A)"], ["pale", "PALE", "pale blue and white, one red accent", "linear-gradient(#DDEBFF,#1C2D48 55%,#0C1420)"], ["cyber", "CYBERPUNK", "neon yellow, magenta, glitch and grid", "linear-gradient(#07060C,#1A0622 60%,#FF2A6D)"]];
+const THEMES = [["layer", "LAYER", "violet haze, static, humming wires", "linear-gradient(#1B1528,#B7ACD0 60%,#07060B)"], ["glass", "GLASS", "frosted panels over deep colour", "linear-gradient(135deg,#3A6BFF,#6A2A90)"], ["dark", "DARK", "calm graphite, easy on the eyes", "#1B1C21"], ["oled", "OLED", "pure black, minimal, saves battery", "#000;border:1px solid #333"], ["frontline", "FRONTLINE", "tactical HUD, amber + cyan, hard edges", "linear-gradient(135deg,#131A24,#0B0E13 60%,#FFA726)"], ["sync", "SYNC", "purple + acid green, warning orange, hex grid", "linear-gradient(160deg,#1E0C30,#100818 60%,#9BE34A)"], ["pale", "PALE", "pale blue and white, one red accent", "linear-gradient(#DDEBFF,#1C2D48 55%,#0C1420)"], ["cyber", "CYBERPUNK", "neon yellow, magenta, glitch and grid", "linear-gradient(#07060C,#1A0622 60%,#FF2A6D)"], ["light", "LIGHT", "light mode: white paper, dark ink, crisp colours", "linear-gradient(135deg,#FFFFFF,#E9ECF2 60%,#B4A9F5)"]];
 function renderThemes() {
   $("themes").innerHTML = THEMES.map(([id, n, d, sw]) => '<button type="button" class="theme' + (S.theme === id ? " on" : "") + '" data-t="' + id + '"><i style="background:' + sw + '"></i><span><b>' + n + (S.theme === id ? "  ●" : "") + "</b><small>" + d + "</small></span></button>").join("");
   document.querySelectorAll(".theme").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.t)));
