@@ -34,6 +34,9 @@ Live: https://pxaxf.github.io/signal-layer/
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
 
+## Web 1.0.31
+- Website adapts to any screen shape: the radar fills the free space, the sky dome flattens on short screens, the message box and tabs always stay visible, header chips fit on one row, ring labels move onto the rings on narrow screens, and the layout reacts to browser bars, the keyboard, folding and rotating.
+
 ## 1.0.30
 - First-run setup guide in the app: step by step through location, Bluetooth, Wi-Fi, microphone, background and installing, with live status and buttons that open the right system settings.
 - "How to install + update" guide, setup guide reachable from Settings, deep link `signallayer://open`.

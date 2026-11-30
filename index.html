@@ -29,7 +29,7 @@ body[data-theme=phosphor] #crt,body[data-theme=phosphor] #grain{display:block}
 body[data-theme=cyber] h1{text-shadow:2px 0 rgba(255,42,109,.6),-2px 0 rgba(5,217,232,.5)}
 body[data-theme=cyber] #crt,body[data-theme=cyber] #grain{display:block}
 body[data-theme=frontline] header,body[data-theme=sync] header,body[data-theme=pale] header{margin:6px 8px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
-.stage{position:relative;flex:none}
+.stage{position:relative;flex:2 1 0;min-height:170px}
 #map{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none}
 .stage.map #map{display:block}
 .stage.map #radar{visibility:hidden}
@@ -69,7 +69,7 @@ body[data-theme=frontline] header,body[data-theme=sync] header,body[data-theme=p
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-tap-highlight-color:transparent}
 body[data-theme=glass]{background:linear-gradient(135deg,#0A0F24,#14214A 55%,#2A1440)}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#app{position:relative;z-index:1;max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;height:100%;height:100dvh;display:flex;flex-direction:column}
 header{padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;flex-direction:column;gap:6px}
 body[data-theme=layer] header{background:rgba(10,8,16,.8)}
 body[data-theme=glass] header,body[data-theme=dark] header{margin:6px 8px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
@@ -78,12 +78,14 @@ h1{margin:0;font-size:20px;letter-spacing:.32em;font-weight:700;position:relativ
 body:not([data-theme=layer]) h1{letter-spacing:.12em}
 body[data-theme=layer] h1{text-shadow:1.2px 0 rgba(217,204,255,.3),-1.2px 0 rgba(102,224,255,.2)}
 .meta{font-size:10px;color:var(--acc);text-align:right;line-height:1.4;font-family:ui-monospace,Menlo,monospace}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{font:700 10px/1 var(--font);letter-spacing:.08em;padding:6px 8px;border:1px solid var(--dim);background:transparent;color:var(--gray);border-radius:calc(var(--r)/2);cursor:pointer}
+.chips{display:flex;gap:clamp(4px,1.4vw,8px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{font:700 10px/1 var(--font);letter-spacing:.08em;padding:6px 8px;}
+.chips .chip{flex:0 0 auto;white-space:nowrap;font-size:clamp(8px,2.3vw,10px);letter-spacing:.03em;padding:7px clamp(4px,1.2vw,8px);}
+.chip{border:1px solid var(--dim);background:transparent;color:var(--gray);border-radius:calc(var(--r)/2);cursor:pointer}
 .chip.ok{color:var(--cell);border-color:var(--cell)}
 .chip.warn{color:#FFC857;border-color:#FFC857}
 main{flex:1;min-height:0;position:relative}
-.view{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.view{position:absolute;inset:0;display:none;flex-direction:column;overflow-x:hidden;overflow-y:auto}
 .view.on{display:flex}
 #setBar{position:absolute;left:0;right:0;top:0;height:46px;display:none;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 10px 4px;z-index:2}
 main.settings #setBar{display:grid}
@@ -102,7 +104,25 @@ main.settings .view.sv{top:46px}
 @media (min-width:600px) and (max-height:560px){
   #v-radar{overflow-y:auto}
   #v-radar #chat{min-height:160px;flex:none}
-  #radar{height:clamp(220px,62vh,420px)}
+  .stage{flex:none;height:clamp(220px,62vh,420px)}
+}
+/* Short phone screens (browser bars, keyboard open, small phones): tighter header, smaller minimums. */
+@media (max-width:599px){.chips .chip{flex:1 1 auto}}
+@media (max-width:599px) and (max-height:700px){
+  header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px;gap:5px}
+  h1{font-size:17px}
+  .meta{font-size:9px;line-height:1.3}
+  .stage{min-height:140px;flex-grow:2.6}
+  #chat{min-height:64px;padding:6px 12px}
+  form#compose{padding:6px 10px}
+  nav{padding-top:4px}
+  nav button{height:40px}
+}
+@media (max-width:599px) and (max-height:520px){
+  body.typing .chips,body.typing nav,body.typing .meta{display:none}
+  .meta #clock,.meta br:first-of-type{display:none}
+  .stage{min-height:120px}
+  #chat{flex:1 1 0;min-height:48px}
 }
 #setBar button{border:1.2px solid var(--dim);background:var(--panel);color:var(--txt);font:700 10px var(--font);letter-spacing:.06em;border-radius:calc(var(--r)/2 + 2px);cursor:pointer;padding:0 2px;white-space:nowrap;overflow:hidden}
 #setBar button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
@@ -113,12 +133,12 @@ main.settings .view.sv{top:46px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .opts button{height:40px;border:1.2px solid var(--acc);background:transparent;color:var(--acc);font:700 11px var(--font);letter-spacing:.06em;border-radius:calc(var(--r)/2 + 2px);cursor:pointer}
 .opts button.on{background:var(--acc);color:var(--on)}
-#radar{width:100%;height:clamp(300px,50vh,560px);display:block;touch-action:none;flex:none}
+#radar{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .range{display:flex;align-items:center;gap:10px;padding:0 18px 4px;flex:none}
 .range label{font-size:10px;color:var(--gray);min-width:94px;text-align:right}
 .range input{flex:1;accent-color:var(--acc)}
 .range span{color:var(--gray);font-weight:700}
-#chat{flex:1;min-height:120px;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px;margin:0 8px;border-top:1px solid var(--line)}
+#chat{flex:1 1 0;min-height:84px;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px;margin:0 8px;border-top:1px solid var(--line)}
 body[data-theme=layer] #chat{background:rgba(10,8,16,.86)}
 .chathead{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.12em;color:var(--acc);font-family:ui-monospace,Menlo,monospace}
 .msg{max-width:78%;padding:6px 9px;border:1px solid var(--ble);border-radius:var(--r);background:rgba(255,255,255,.06);align-self:flex-start;word-wrap:break-word}
@@ -185,7 +205,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.30 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.31 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -557,7 +577,8 @@ const cv = $("radar"), g = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1, pulseUntil = 0;
 function sizeRadar() {
   DPR = Math.min(2.5, window.devicePixelRatio || 1);
-  const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+  const r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+  if (Math.round(W * DPR) === cv.width && Math.round(H * DPR) === cv.height) return;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   mcv.width = cv.width; mcv.height = cv.height;
 }
@@ -572,10 +593,14 @@ function drawRadar(now) {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
   const farS = FOC / (FOC + cosE), nearS = FOC / (FOC - cosE);
-  const dRY = 0.26, dH = 0.58;
-  const R = Math.max(40, Math.min((H - 34 - 26) / (sinE * farS + 2 * dRY + dH + sinE * nearS), (W / 2 - 22) / 1.08));
+  // Fit to any aspect ratio: width sets the size; on short areas the sky dome gets flatter first, then the radar shrinks.
+  const flo = sinE * (farS + nearS), avail = Math.max(60, H - 70), Rw = (W / 2 - 24) / 1.1;
+  const domeF = Math.max(0.35, Math.min(1, (avail / Rw - flo) / 1.1));
+  const dRY = 0.26 * domeF, dH = 0.58 * domeF;
+  const R = Math.max(36, Math.min(avail / (flo + 2 * dRY + dH), Rw));
+  const usedH = R * (flo + 2 * dRY + dH) + 70;
   const F = FOC * R, cx = W / 2;
-  const cy = 22 + R * (dH + 2 * dRY) + 10 + R * sinE * farS;
+  const cy = 22 + Math.max(0, (H - usedH) / 2) + R * (dH + 2 * dRY) + 10 + R * sinE * farS;
   const baseY = cy - R * sinE * farS - 10 - R * dRY, domeRY = R * dRY, domeH = R * dH;
   const proj = (px, py, h) => { const x = px - cx, y = cy - py, dep = y * cosE - h * sinE, s = F / (F + dep); return [cx + x * s, cy + (-y * sinE - h * cosE) * s]; };
   const rad = (d) => d * Math.PI / 180;
@@ -630,7 +655,7 @@ function drawRadar(now) {
   [30, 60].forEach((e) => { const er = rad(e); g.beginPath(); g.ellipse(cx, baseY - domeH * Math.sin(er), R * Math.cos(er), domeRY * Math.cos(er), 0, 0, 7); g.strokeStyle = hexA(sc, 0.25); g.stroke(); });
   g.beginPath(); g.ellipse(cx, baseY, R, domeH, 0, Math.PI, 2 * Math.PI); g.strokeStyle = hexA(sc, 0.35); g.stroke();
   g.setLineDash([2, 4]); g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, baseY - domeH); g.strokeStyle = hexA(pal.txt, 0.3); g.stroke(); g.setLineDash([]);
-  g.font = "8.5px " + mono; g.fillStyle = hexA(sc, 0.8); g.textAlign = "right"; g.fillText("HORIZON", cx + R - 2, baseY - 4); g.textAlign = "left"; g.fillText("ZENITH", cx + 5, baseY - domeH - 4);
+  g.font = "8.5px " + mono; g.fillStyle = hexA(sc, 0.8); g.textAlign = "right"; g.fillText("HORIZON", cx + R - 2, baseY - 4); g.textAlign = "left"; if (domeF > 0.6) g.fillText("ZENITH", cx + 5, baseY - domeH - 4);
   (S.demo ? SATS : []).forEach((s, i) => {
     const az = s.az + t * 1.2, el = Math.max(4, s.el + 8 * Math.sin(t * 0.08 + i)), a = rad(az - hd), e = rad(el);
     const gx = cx + R * Math.cos(e) * Math.sin(a), gy = baseY - domeRY * Math.cos(e) * Math.cos(a), y = gy - domeH * Math.sin(e);
@@ -649,6 +674,13 @@ function drawRadar(now) {
   g.fillStyle = P().txt; g.fillRect(cx - 3.5, cy - 3.5, 7, 7);
   // ring distances, vertical column right
   g.textAlign = "right"; g.font = "9px " + mono;
+  g.font = "9px " + mono;
+  const colW = Math.max(...RINGS.map((f) => g.measureText(fmt(S.range * f)).width)) + 22;
+  if (cx + R * 1.05 + 4 > W - 8 - colW) {
+    // Narrow screen: label each ring where it crosses the lower right instead of a column beside the radar.
+    g.textAlign = "left";
+    RINGS.forEach((f, i) => { const rr = R * Math.sqrt(f), a = rad(128), p = proj(cx + rr * Math.sin(a), cy - rr * Math.cos(a), 0); g.fillStyle = hexA(pal.acc, i === 3 ? 0.95 : 0.75); g.fillText(fmt(S.range * f), p[0] + 3, p[1] - 3); });
+  } else
   RINGS.slice().reverse().forEach((f, i) => { const y = cy - 19 + i * 13, lbl = fmt(S.range * f); g.fillStyle = hexA(pal.acc, 0.85); g.fillText(lbl, W - 8, y + 3); const tw = g.measureText(lbl).width; g.beginPath(); g.moveTo(W - 8 - tw - 14, y); g.lineTo(W - 8 - tw - 4, y); g.strokeStyle = i === 0 ? pal.accDim : hexA(pal.acc, 0.5); g.setLineDash(i === 0 ? [] : [3, 3]); g.stroke(); g.setLineDash([]); });
   // readout
   g.textAlign = "left"; g.font = "700 12px " + mono; g.fillStyle = pal.txt;
@@ -1125,7 +1157,7 @@ $("aboutOpen").addEventListener("click", openApp);
 // SMS: any distance (and satellite texting where the phone and carrier offer it). Same SLP1 format as the app.
 $("smsSend").addEventListener("click", async () => {
   const text = $("msg").value.trim();
-  if (!text) { addMsg({ sys: true, text: "type a message in the box on the radar page first" }); setView("radar"); $("msg").focus(); return; }
+  if (!text) { addMsg({ sys: true, text: "type a message in the box on the radar page first" }); setView("radar"); $("msg").focus({ preventScroll: true }); return; }
   if (S.priv && !(await deriveKey())) { addMsg({ sys: true, text: "enter a shared key (4+ characters) first" }); return; }
   const f = await buildFrame(text, 120);
   const b64 = btoa(String.fromCharCode(...f));
@@ -1183,6 +1215,10 @@ function setTheme(t) {
 }
 setInterval(() => { $("clock").textContent = new Date().toTimeString().slice(0, 8); }, 1000);
 addEventListener("resize", () => { sizeRadar(); drawBackdrop(); });
+if (window.ResizeObserver) new ResizeObserver(() => sizeRadar()).observe($("stage"));
+$("msg").addEventListener("focus", () => document.body.classList.add("typing"));
+$("msg").addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== $("msg")) document.body.classList.remove("typing"); }, 150));
+if (window.visualViewport) visualViewport.addEventListener("resize", () => { $("v-radar").scrollTop = 0; });
 document.addEventListener("visibilitychange", () => { if (document.hidden && S.listening) stopListening(); });
 
 // ------------------------------------------------------------------ start
