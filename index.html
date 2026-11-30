@@ -48,9 +48,20 @@ body[data-theme=frontline] header,body[data-theme=sync] header,body[data-theme=p
 #perm{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;padding:12px}
 #perm.on{display:flex}
 #perm .card{width:100%;max-width:500px;background:var(--bg);border:1.3px solid var(--acc);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow:auto}
-#perm h2{margin:0;font-size:15px;letter-spacing:.14em;color:var(--acc)}
+#perm h2{margin:0;font-size:16px;letter-spacing:.1em;color:var(--acc)}
+#perm .card{align-self:center;height:min(88vh,720px)}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.12em;color:var(--gray);font-weight:700}
+.gbody{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5}
+.gbody p{margin:0}.gbody .sm{font-size:11.5px;color:var(--gray)}
+.gbody .hd{font-size:11px;letter-spacing:.1em;color:var(--acc);font-weight:700;margin-top:6px}
+.gbody .st{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);padding:9px 10px;border-radius:var(--r);font-weight:700;font-size:12px}
+.gbody .st i{font-style:normal;white-space:nowrap}
+.gbody .how{border-left:3px solid var(--acc);padding:6px 10px;font-size:12px;background:rgba(127,127,127,.08)}
+.gbody .btn,.gbody .chip{width:100%;height:44px}
+.gbody>*{flex-shrink:0}.gbody ul{margin:0;padding-left:18px;list-style:disc}.gbody ul li{margin:2px 0}.gbody .n{display:block;font-size:12.5px;padding-left:22px;text-indent:-22px}.gbody .n b{color:var(--acc)}
+.gnav{display:flex;gap:8px}.gnav .btn{flex:2;height:48px}.gnav .chip{flex:1;height:48px}
 #perm ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-#perm li{display:flex;justify-content:space-between;gap:10px;font-size:12px;border:1px solid var(--line);padding:8px 10px;border-radius:var(--r)}
+#perm .plist li{display:flex;justify-content:space-between;gap:10px;font-size:12px;border:1px solid var(--line);padding:8px 10px;border-radius:var(--r)}
 #perm li small{display:block;color:var(--gray);font-size:10px;margin-top:2px}
 #perm li i{font-style:normal;font-size:10px;font-weight:700;white-space:nowrap}
 .g{color:var(--cell)}.d{color:var(--wlan)}.q{color:#FFC857}
@@ -174,7 +185,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.29 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.30 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -248,6 +259,8 @@ a{color:var(--acc)}
         <ul id="accList" class="plist"></ul>
         <p></p>
         <button class="btn" type="button" id="accAll">ALLOW ALL</button>
+        <p></p>
+        <button class="chip" type="button" id="accGuide" style="width:100%;height:44px">RUN THE SETUP GUIDE</button>
         <p class="note">If something shows BLOCKED, allow it in your browser's site settings (the lock or settings icon next to the address), then reload.</p>
       </div>
     </section>
@@ -259,14 +272,16 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.29)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.30)</a>. Android asks once to allow installing apps from your browser.</p>
         <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <div class="sec">// IS IT GENUINE?</div>
         <p class="note">Only install Signal Layer from this website or from the app itself (SEND UPDATE). The app only shares and installs copies signed with K Vibecoded's certificate; a fake or tampered file is refused. To check a downloaded file yourself:</p>
-        <p class="note" style="word-break:break-all">Version 1.0.29 file SHA-256:<br><b>3596015bad697c782a8517a3ecff2c8d8dde3f0359351f5c9a170d3c827b4e9e</b></p>
+        <p class="note" style="word-break:break-all">Version 1.0.30 file SHA-256:<br><b>f24bdc627ac550124139d181651e0d3691d11bf77823ecfd2b732ae525f7060c</b></p>
         <p class="note" style="word-break:break-all">Signing certificate (CN=K Vibecoded) SHA-256:<br><b>0B:C5:43:E1:9F:1C:0A:08:97:62:FF:D4:0F:76:C5:A4:1F:DB:E8:62:BC:A5:91:5C:97:9A:16:21:1E:4F:F8:44</b></p>
         <p class="note">In the app: SETTINGS › APP shows "✓ OFFICIAL BUILD" when it is genuine.</p>
-        <p class="note"><button class="chip" type="button" id="aboutAllow">ALLOW ACCESS…</button></p>
+        <p><button class="chip" type="button" id="aboutInstall" style="width:100%;height:44px">HOW TO INSTALL + UPDATE THE APP</button></p>
+        <p><button class="chip" type="button" id="aboutOpen" style="width:100%;height:44px">OPEN THE ANDROID APP</button></p>
+        <p><button class="chip" type="button" id="aboutAllow" style="width:100%;height:44px">SETUP GUIDE</button></p>
         <div class="sec">// PRIVACY</div>
         <p class="note">No accounts, no analytics, no server of ours: this page is one static file. Messages, your position and your path live only in this tab and disappear when you close it. The microphone is used only while EAR is on.</p>
         <div class="sec">// ABOUT</div>
@@ -281,11 +296,10 @@ a{color:var(--acc)}
 </div>
 <div id="perm" role="dialog" aria-modal="true" aria-labelledby="permT">
   <div class="card">
-    <h2 id="permT">ALLOW ACCESS</h2>
-    <p class="note">Signal Layer web uses these only in this tab, live. Nothing is recorded, stored on a server or shared.</p>
-    <ul id="permList" class="plist"></ul>
-    <button class="btn" id="permAll" type="button">ALLOW ALL</button>
-    <button class="chip" id="permLater" type="button" style="align-self:center">NOT NOW</button>
+    <div class="gtop"><span id="gStep">SETUP · 1 / 7</span><button class="chip" id="permLater" type="button">SKIP ✕</button></div>
+    <h2 id="permT">WELCOME</h2>
+    <div id="gBody" class="gbody"></div>
+    <div class="gnav"><button class="chip" id="gBack" type="button">‹ BACK</button><button class="btn" id="gNext" type="button">NEXT ›</button></div>
   </div>
 </div>
 <div id="crt" aria-hidden="true"></div>
@@ -951,7 +965,7 @@ function renderPerms() {
   if (GEO.fix) PS.gps = "ok"; else if (GEO.err === 1) PS.gps = "no";
   if (S.headingLive) PS.compass = "ok";
   const lab = { ok: ["ALLOWED", "g"], no: ["BLOCKED · browser settings", "d"], na: ["NOT ON THIS DEVICE", "q"], "?": ["NOT YET", "q"] };
-  $("permList").innerHTML = $("accList").innerHTML = PERMS.map(([k, n, d]) => "<li><span><b>" + n + "</b><small>" + d + "</small></span><i class=\"" + lab[PS[k]][1] + "\">" + (k === "net" ? "ON DEMAND" : lab[PS[k]][0]) + "</i></li>").join("");
+  $("accList").innerHTML = PERMS.map(([k, n, d]) => "<li><span><b>" + n + "</b><small>" + d + "</small></span><i class=\"" + lab[PS[k]][1] + "\">" + (k === "net" ? "ON DEMAND" : lab[PS[k]][0]) + "</i></li>").join("");
   const all = ["gps", "compass", "mic", "notif"].every((k) => PS[k] === "ok" || PS[k] === "na");
   $("cAllow").style.display = all ? "none" : "";
 }
@@ -971,13 +985,108 @@ async function allowAll() {
   await refreshPermState();
   setTimeout(() => { const all = ["gps", "compass", "mic", "notif"].every((k) => PS[k] === "ok" || PS[k] === "na"); if (all) $("perm").classList.remove("on"); }, 900);
 }
-function showPerms() { refreshPermState(); $("perm").classList.add("on"); }
-function maybeAskPerms() { if (!store.get("permDone", false)) showPerms(); else { refreshPermState(); startGeoIfAllowed(); } }
+
+// ------------------------------------------------------------------ setup guide (first visit, ALLOW ALL, SETTINGS)
+const UA = navigator.userAgent;
+const isAndroid = /Android/i.test(UA), isIOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const browser = /SamsungBrowser/i.test(UA) ? "samsung" : /Firefox|FxiOS/i.test(UA) ? "firefox" : /EdgA?\//i.test(UA) ? "edge" : /CriOS|Chrome/i.test(UA) ? "chrome" : /Safari/i.test(UA) ? "safari" : "other";
+// Browsers do not let websites open phone settings, so the guide shows the exact path for this browser.
+function unblockHow(what) {
+  const w = { gps: "Location", mic: "Microphone", notif: "Notifications", compass: "Motion & orientation" }[what];
+  if (isIOS) {
+    if (what === "gps") return "iPhone Settings › Privacy & Security › Location Services: On, and › Safari Websites › “While Using”. Then in Safari: aA › Website Settings › Location › Allow, and reload.";
+    if (what === "compass") return "Tap ALLOW again and choose Allow. If it never asks: iPhone Settings › Safari › Advanced › Website Data, remove this site, reload.";
+    if (what === "notif") return "On iPhone, websites can only notify after Share › Add to Home Screen; open it from there.";
+    return "In Safari: aA (left of the address) › Website Settings › " + w + " › Allow, then reload.";
+  }
+  if (browser === "samsung") return "Tap the lock icon next to the address › Permissions › " + w + " › Allow (or Menu ☰ › Settings › Sites and downloads › Site permissions), then reload." + (what === "gps" ? " Also check Android Settings › Location is on, and Apps › Samsung Internet › Permissions › Location." : "");
+  if (browser === "firefox") return "Tap the lock icon next to the address › clear the blocked " + w + " permission, then reload and allow it.";
+  if (isAndroid) return "Tap the icon left of the address (ⓘ or ⚙) › Permissions › " + w + " › Allow, then reload." + (what === "gps" ? " Also check Android Settings › Location is on, and Settings › Apps › Chrome › Permissions › Location is allowed." : "") + (what === "notif" ? " Also check Android Settings › Notifications › Chrome." : "");
+  return "Click the icon left of the address › Site settings › " + w + " › Allow, then reload.";
+}
+const GSTEPS = ["welcome", "gps", "compass", "mic", "notif", "app", "done"];
+const GTITLE = { welcome: "WELCOME", gps: "LOCATION (GPS)", compass: "COMPASS + MOTION", mic: "MICROPHONE", notif: "NOTIFICATIONS", app: "THE ANDROID APP", done: "ALL SET" };
+let gStep = 0;
+function st(label, state) { // 1 on, 0 needed, -1 optional/not on this device
+  const t = state === 1 ? ["✓ ON", "g"] : state === 0 ? ["✕ NEEDED", "d"] : state === -2 ? ["— NOT ON THIS DEVICE", "q"] : ["○ OPTIONAL", "q"];
+  return '<div class="st"><span>' + label + '</span><i class="' + t[1] + '">' + t[0] + "</i></div>";
+}
+const stOf = (k) => (PS[k] === "ok" ? 1 : PS[k] === "na" ? -2 : PS[k] === "no" ? 0 : (k === "mic" || k === "notif" ? -1 : 0));
+const how = (k) => (PS[k] === "no" ? '<div class="how"><b>Blocked by the browser.</b> ' + unblockHow(k) + "</div>" : "");
+function openApp() {
+  const fallback = location.href.replace(/[#?].*$/, "").replace(/index\.html$/, "") + "SignalLayer.apk";
+  if (isAndroid) location.href = "intent://open#Intent;scheme=signallayer;package=ch.kvc.signallayer;S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
+  else location.href = "signallayer://open";
+}
+function renderGuide() {
+  const k = GSTEPS[gStep], b = [];
+  $("gStep").textContent = "SETUP · " + (gStep + 1) + " / " + GSTEPS.length;
+  $("permT").textContent = GTITLE[k];
+  if (k === "welcome") {
+    b.push("<p>Signal Layer shows the radio around you on a radar and map, finds where signals come from as you turn, and lets you chat with nearby phones without internet.</p>");
+    b.push('<div class="hd">IN THIS BROWSER</div><ul><li>Compass, map with your GPS position and path</li><li>Ultrasound chat (speaker + microphone), public or encrypted</li><li>SMS messages for any distance</li><li>DEMO shows example signals: browsers cannot scan Wi-Fi, Bluetooth, cells or satellites</li></ul>');
+    b.push('<div class="hd">IN THE ANDROID APP</div><ul><li>Real Wi-Fi, Bluetooth, cell and satellite scanning</li><li>Bluetooth, Wi-Fi, flashlight, LoRa chat, relays, background notifications</li></ul>');
+    b.push('<p class="sm">This takes about a minute. Nothing is recorded or sent to a server; everything stays in this tab.</p>');
+  } else if (k === "gps") {
+    b.push("<p>Your position for the map and your walked path. It stays in this tab and is gone when you close it.</p>");
+    b.push(st("Location", stOf("gps")) + how("gps"));
+    if (PS.gps !== "ok") b.push('<button class="btn" type="button" data-g="gps">ALLOW LOCATION</button>');
+  } else if (k === "compass") {
+    b.push("<p>Turns the radar with you and shows which way you face on the map.</p>");
+    b.push(st("Compass", S.headingLive ? 1 : typeof DeviceOrientationEvent === "undefined" || !("ontouchstart" in window) ? -2 : 0) + (PS.compass === "no" ? '<div class="how">' + unblockHow("compass") + "</div>" : ""));
+    if (!S.headingLive && typeof DeviceOrientationEvent !== "undefined") b.push('<button class="btn" type="button" data-g="compass">ALLOW COMPASS + MOTION</button>');
+    b.push('<p class="sm">Computers have no compass: the radar then turns slowly by itself.</p>');
+  } else if (k === "mic") {
+    b.push("<p>Optional. Only used to hear ultrasound chat messages while EAR is on. Nothing is recorded.</p>");
+    b.push(st("Microphone", stOf("mic")) + how("mic"));
+    if (PS.mic !== "ok" && PS.mic !== "na") b.push('<button class="btn" type="button" data-g="mic">ALLOW MICROPHONE</button>');
+    b.push('<p class="sm">For sending: turn the media volume up. Small kids and pets may hear a faint whine.</p>');
+  } else if (k === "notif") {
+    b.push("<p>Optional. Shows new messages while this tab is open in the background.</p>");
+    b.push(st("Notifications", stOf("notif")) + how("notif"));
+    if (PS.notif !== "ok" && PS.notif !== "na") b.push('<button class="btn" type="button" data-g="notif">ALLOW NOTIFICATIONS</button>');
+    b.push('<p class="sm">For messages while the screen is off, use the Android app (SETTINGS › MESSAGES › keep listening).</p>');
+  } else if (k === "app") {
+    if (isIOS) b.push("<p>Signal Layer for phones is Android only. On iPhone, use this website.</p>");
+    else {
+      b.push("<p>The full app scans real signals and has more ways to chat. Free, about 0.2 MB, by K Vibecoded (ch.kvc.signallayer).</p>");
+      b.push('<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#FFD23F;color:#15120A;border:none;height:46px" href="SignalLayer.apk" download>DOWNLOAD THE ANDROID APP</a>');
+      b.push('<button class="chip" type="button" data-g="open">ALREADY INSTALLED? OPEN THE APP</button>');
+      b.push('<div class="hd">INSTALLING</div><p class="n">1.&nbsp; The browser may warn that the file "might be harmful": that is shown for every app outside the Play Store. Tap <b>Download anyway</b>.</p><p class="n">2.&nbsp; Open the downloaded file. Android asks to allow installs from ' + (browser === "samsung" ? "Samsung Internet" : browser === "firefox" ? "Firefox" : "your browser") + ': <b>Settings › Allow from this source</b>, go back, tap <b>Install</b>.</p><p class="n">3.&nbsp; Play Protect may offer to scan it: fine, let it.</p><p class="n">4.&nbsp; Open Signal Layer: its own setup guide turns on Bluetooth, location and the rest. SETTINGS › APP should show <b>✓ OFFICIAL BUILD</b>.</p>');
+      b.push('<div class="hd">UPDATING LATER</div><p class="sm">A friend with a newer version taps the yellow SEND UPDATE › BLE APP; you tap the yellow post in your chat and confirm. Only updates signed by K Vibecoded are installed. Or download it here again.</p>');
+    }
+  } else {
+    b.push("<p>Here is what is ready. You can change anything later: SETTINGS › ACCESS.</p>");
+    b.push(st("Location", stOf("gps")) + st("Compass", S.headingLive ? 1 : -1) + st("Microphone", stOf("mic")) + st("Notifications", stOf("notif")));
+    b.push('<div class="hd">QUICK TIPS</div><ul><li>DEMO at the top shows example signals</li><li>MAP ▸ on the radar: your position, path, heat map</li><li>EAR on = listen for ultrasound messages</li><li>SETTINGS has everything else, including this guide</li></ul>');
+  }
+  $("gBody").innerHTML = b.join("");
+  $("gBack").style.visibility = gStep === 0 ? "hidden" : "visible";
+  $("gNext").textContent = gStep === 0 ? "START SETUP ›" : gStep === GSTEPS.length - 1 ? "FINISH ✓" : "NEXT ›";
+  $("gBody").querySelectorAll("[data-g]").forEach((x) => x.addEventListener("click", () => guideAction(x.dataset.g)));
+}
+async function guideAction(a) {
+  if (a === "gps") await new Promise((res) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(() => { startGeo(); res(); }, (e) => { GEO.err = e.code; res(); }, { enableHighAccuracy: true, timeout: 20000 }) : res());
+  else if (a === "compass") {
+    await enableCompass();
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") { try { await DeviceMotionEvent.requestPermission(); } catch (e) {} }
+    await new Promise((r) => setTimeout(r, 700));
+  } else if (a === "mic") { try { const stv = await navigator.mediaDevices.getUserMedia({ audio: true }); stv.getTracks().forEach((t) => t.stop()); PS.mic = "ok"; } catch (e) { PS.mic = "no"; } }
+  else if (a === "notif") { try { await Notification.requestPermission(); } catch (e) {} }
+  else if (a === "open") { openApp(); return; }
+  await refreshPermState();
+  renderGuide();
+}
+function showGuide(step) { gStep = step || 0; $("perm").classList.add("on"); refreshPermState().then(renderGuide); renderGuide(); }
+$("gNext").addEventListener("click", () => { if (gStep === GSTEPS.length - 1) { store.set("permDone", true); $("perm").classList.remove("on"); return; } gStep++; renderGuide(); $("gBody").scrollTop = 0; });
+$("gBack").addEventListener("click", () => { if (gStep > 0) gStep--; renderGuide(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && $("perm").classList.contains("on")) refreshPermState().then(renderGuide); });
+function showPerms() { showGuide(1); }
+function maybeAskPerms() { if (!store.get("guideDone", false)) { store.set("guideDone", true); showGuide(0); } else { refreshPermState(); startGeoIfAllowed(); } }
 async function startGeoIfAllowed() { try { if ((await navigator.permissions.query({ name: "geolocation" })).state === "granted") startGeo(); } catch (e) {} }
-$("permAll").addEventListener("click", allowAll);
 $("permLater").addEventListener("click", () => { store.set("permDone", true); $("perm").classList.remove("on"); });
 $("cAllow").addEventListener("click", showPerms);
-$("aboutAllow").addEventListener("click", showPerms);
+$("aboutAllow").addEventListener("click", () => showGuide(0));
 $("cGps").addEventListener("click", () => { startGeo(); if (!GEO.fix) showPerms(); });
 
 // ------------------------------------------------------------------ UI wiring
@@ -1010,6 +1119,9 @@ document.querySelectorAll("#optBase button").forEach((b) => b.addEventListener("
 document.querySelectorAll("#optView button").forEach((b) => b.addEventListener("click", () => { MAPV.view = b.dataset.w; store.set("mapView", MAPV.view); heatAt = 0; applyMapUi(); syncMapOpts(); }));
 $("openMap").addEventListener("click", () => { setView("radar"); MAPV.on = true; startGeo(); applyMapUi(); });
 $("accAll").addEventListener("click", allowAll);
+$("accGuide").addEventListener("click", () => showGuide(0));
+$("aboutInstall").addEventListener("click", () => showGuide(GSTEPS.indexOf("app")));
+$("aboutOpen").addEventListener("click", openApp);
 // SMS: any distance (and satellite texting where the phone and carrier offer it). Same SLP1 format as the app.
 $("smsSend").addEventListener("click", async () => {
   const text = $("msg").value.trim();

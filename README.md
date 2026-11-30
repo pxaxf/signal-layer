@@ -34,6 +34,11 @@ Live: https://pxaxf.github.io/signal-layer/
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
 
+## 1.0.30
+- First-run setup guide in the app: step by step through location, Bluetooth, Wi-Fi, microphone, background and installing, with live status and buttons that open the right system settings.
+- "How to install + update" guide, setup guide reachable from Settings, deep link `signallayer://open`.
+- Website: new step-by-step setup guide with live status, ALLOW buttons, browser-specific unblock paths (Chrome, Samsung Internet, Safari, Firefox, desktop), app download, OPEN THE APP and install help.
+
 ## 1.0.29 · verifying downloads
 - Updates are only shared and installed when signed with K Vibecoded's certificate (pinned in the app); fakes are refused and deleted.
 - `SignalLayer.apk` (1.0.29) SHA-256: `3596015bad697c782a8517a3ecff2c8d8dde3f0359351f5c9a170d3c827b4e9e`
