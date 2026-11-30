@@ -33,3 +33,8 @@ Live: https://pxaxf.github.io/signal-layer/
 - Smoother radar (heading smoothed per frame, fewer allocations); filter animations work from the first tap after a theme change.
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
+
+## 1.0.29 · verifying downloads
+- Updates are only shared and installed when signed with K Vibecoded's certificate (pinned in the app); fakes are refused and deleted.
+- `SignalLayer.apk` (1.0.29) SHA-256: `3596015bad697c782a8517a3ecff2c8d8dde3f0359351f5c9a170d3c827b4e9e`
+- Signing certificate SHA-256: `0B:C5:43:E1:9F:1C:0A:08:97:62:FF:D4:0F:76:C5:A4:1F:DB:E8:62:BC:A5:91:5C:97:9A:16:21:1E:4F:F8:44`
