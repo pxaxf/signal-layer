@@ -205,7 +205,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.31 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.32 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -245,7 +245,7 @@ a{color:var(--acc)}
         <p class="note" id="keyInfo"></p>
         <div class="sec">// HOW IT TRAVELS</div>
         <div class="row"><div><b>ULTRASOUND</b><small>17–20 kHz tones from the speaker, a few metres</small></div><span class="chip ok" style="cursor:default">ON</span></div>
-        <div class="row"><div><b>LISTEN WITH MICROPHONE</b><small>analysed live in this tab, nothing is recorded or uploaded</small></div><button class="toggle" id="tMic" type="button" aria-label="Listen with microphone"></button></div>
+        <div class="row"><div><b>LISTEN WITH MICROPHONE</b><small>always on while this tab is open · analysed live, nothing is recorded or uploaded</small></div><button class="chip warn" id="tMic" type="button" aria-label="Microphone listening status">ALLOW MIC</button></div>
         <div class="sec">// ANY DISTANCE · SMS</div>
         <p class="note">Sends the message (encrypted in PRIVATE mode) through your SMS app: any distance with mobile coverage, and over satellite on phones and carriers that offer satellite texting. You pick who gets it.</p>
         <button class="btn" type="button" id="smsSend">SEND MESSAGE BOX TEXT VIA SMS</button>
@@ -292,11 +292,11 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.30)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.31)</a>. Android asks once to allow installing apps from your browser.</p>
         <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <div class="sec">// IS IT GENUINE?</div>
         <p class="note">Only install Signal Layer from this website or from the app itself (SEND UPDATE). The app only shares and installs copies signed with K Vibecoded's certificate; a fake or tampered file is refused. To check a downloaded file yourself:</p>
-        <p class="note" style="word-break:break-all">Version 1.0.30 file SHA-256:<br><b>f24bdc627ac550124139d181651e0d3691d11bf77823ecfd2b732ae525f7060c</b></p>
+        <p class="note" style="word-break:break-all">Version 1.0.31 file SHA-256:<br><b>6adf02f1dbd906845904c06c411edadcb75c44f1ee3bc3d2baaa7a9f7aace467</b></p>
         <p class="note" style="word-break:break-all">Signing certificate (CN=K Vibecoded) SHA-256:<br><b>0B:C5:43:E1:9F:1C:0A:08:97:62:FF:D4:0F:76:C5:A4:1F:DB:E8:62:BC:A5:91:5C:97:9A:16:21:1E:4F:F8:44</b></p>
         <p class="note">In the app: SETTINGS › APP shows "✓ OFFICIAL BUILD" when it is genuine.</p>
         <p><button class="chip" type="button" id="aboutInstall" style="width:100%;height:44px">HOW TO INSTALL + UPDATE THE APP</button></p>
@@ -428,7 +428,7 @@ function renderChat() {
   const box = $("chat");
   const mode = S.priv ? "PRIVATE · KEY " + (K.pass ? hex([K.hint]) : "--") : "PUBLIC";
   let html = '<div class="chathead"><span>CHAT · ALL PINGS</span><span>' + mode + "</span></div>";
-  if (!S.chat.length) html += '<div class="empty">no messages yet<br>write below · turn EAR on to receive</div>';
+  if (!S.chat.length) html += '<div class="empty">no messages yet<br>write below · the ear is always listening</div>';
   for (const m of S.chat) {
     const t = m.at.toTimeString().slice(0, 5);
     const cls = m.sys ? "sys" : m.mine ? "mine" : m.locked ? "locked" : m.secret ? "key" : "";
@@ -453,15 +453,17 @@ async function sendSound(text) {
   const ctx = audio(), sr = ctx.sampleRate;
   const SYM = Math.round(sr * 0.06), START = Math.round(sr * 0.2), GAP = Math.round(sr * 0.4);
   const nSym = frame.length * 2, one = START + nSym * SYM;
-  const buf = ctx.createBuffer(1, one * 2 + GAP, sr), pcm = buf.getChannelData(0);
+  const REPS = 3, buf = ctx.createBuffer(1, one * REPS + GAP * (REPS - 1), sr), pcm = buf.getChannelData(0);
   const write = (off, len, f) => { const ramp = Math.round(sr * 0.004), w = 2 * Math.PI * f / sr;
-    for (let i = 0; i < len; i++) { let e = 1; if (i < ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * i / ramp); else if (i > len - ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * (len - i) / ramp); pcm[off + i] = Math.sin(w * i) * e * 0.75; } };
-  for (let rep = 0; rep < 2; rep++) {
+    for (let i = 0; i < len; i++) { let e = 1; if (i < ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * i / ramp); else if (i > len - ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * (len - i) / ramp); pcm[off + i] = Math.sin(w * i) * e * 0.98; } };
+  for (let rep = 0; rep < REPS; rep++) {
     const off = rep * (one + GAP);
     write(off, START, START_F);
     for (let k = 0; k < nSym; k++) { const b = frame[k >> 1]; write(off + START + k * SYM, SYM, tone(k % 2 === 0 ? (b >> 4) & 15 : b & 15)); }
   }
+  // Straight to the output at full scale (no extra gain stage that could clip or be turned down).
   const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+  if (!S.volTip) { S.volTip = true; addMsg({ sys: true, text: "sent at full strength · the media volume of this device sets the range: turn it all the way up" }); }
   const ms = buf.duration * 1000;
   muteUntil = performance.now() + ms + 300;
   sendingUntil = performance.now() + ms;
@@ -471,6 +473,7 @@ async function sendSound(text) {
 }
 let rx = null;
 async function startListening() {
+  if (rx) { S.listening = true; updateChips(); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     const ctx = audio(), sr = ctx.sampleRate, BLOCK = Math.round(sr / 100);
@@ -508,6 +511,7 @@ async function startListening() {
     const mute = ctx.createGain(); mute.gain.value = 0;
     src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
     rx = { stream, proc, src };
+    stream.getTracks().forEach((t) => t.addEventListener("ended", () => { rx = null; S.listening = false; updateChips(); setTimeout(ensureEar, 1500); }));
     S.listening = true;
   } catch (err) {
     S.listening = false;
@@ -515,6 +519,19 @@ async function startListening() {
   }
   updateChips();
 }
+// The ear is always on: it starts as soon as the microphone is allowed and restarts by itself.
+// Browsers only run audio after a first tap, so the first touch anywhere wakes it up.
+async function ensureEar() {
+  if (rx || earBusy) return;
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
+  let st = "prompt";
+  try { st = (await navigator.permissions.query({ name: "microphone" })).state; } catch (e) {}
+  if (st !== "granted" && !earAsked) return;
+  earBusy = true; await startListening(); earBusy = false;
+}
+let earBusy = false, earAsked = false;
+function wakeAudio() { if (AC && AC.state !== "running") AC.resume().then(updateChips, () => {}); else if (!AC) { audio(); } ensureEar(); updateChips(); }
+["pointerdown", "keydown", "touchend"].forEach((ev) => addEventListener(ev, wakeAudio, { capture: true, passive: true }));
 function stopListening() {
   if (rx) { rx.proc.disconnect(); rx.src.disconnect(); rx.stream.getTracks().forEach((t) => t.stop()); rx = null; }
   S.listening = false; updateChips();
@@ -547,9 +564,11 @@ function updateChips() {
   c.textContent = S.headingLive ? "COMPASS LIVE" : "COMPASS · TAP";
   c.className = "chip " + (S.headingLive ? "ok" : "warn");
   const m = $("cMic");
-  m.textContent = S.listening ? "EAR ON" : "EAR OFF";
-  m.className = "chip " + (S.listening ? "ok" : "");
-  $("tMic").classList.toggle("on", S.listening);
+  const live = S.listening && AC && AC.state === "running";
+  m.textContent = live ? "EAR ON" : S.listening || PS.mic === "ok" ? "EAR · TAP" : PS.mic === "no" ? "EAR BLOCKED" : "EAR · ALLOW";
+  m.className = "chip " + (live ? "ok" : "warn");
+  $("tMic").textContent = live ? "ALWAYS ON" : S.listening ? "TAP ANYWHERE" : "ALLOW MIC";
+  $("tMic").className = "chip " + (live ? "ok" : "warn");
   const gp = $("cGps");
   if (gp) { gp.textContent = GEO.fix ? "GPS ±" + Math.round(GEO.acc) + " m" : GEO.err === 1 ? "GPS BLOCKED" : GEO.watch !== null ? "GPS …" : "GPS OFF"; gp.className = "chip " + (GEO.fix ? "ok" : GEO.err === 1 ? "warn" : ""); }
   const dm = $("cDemo");
@@ -808,7 +827,7 @@ async function boot() {
   add(AudioC ? "ok" : "fa", "audio: " + (AudioC ? "WebAudio ready for 17–20 kHz" : "no WebAudio"));
   let mic = "unknown";
   try { const d = await navigator.mediaDevices.enumerateDevices(); mic = d.filter((x) => x.kind === "audioinput").length + " input(s)"; } catch (e) {}
-  let perm = "ask on EAR";
+  let perm = "ask in setup";
   try { const q = await navigator.permissions.query({ name: "microphone" }); perm = q.state; } catch (e) {}
   add(mic.startsWith("0") ? "of" : "ok", "microphone: " + mic + " · permission " + perm);
   add("of", "bluetooth / wi-fi messaging: android app only");
@@ -980,7 +999,7 @@ $("mapCenter").addEventListener("click", () => { MAPV.panX = MAPV.panY = 0; });
 const PERMS = [
   ["gps", "GPS · LOCATION", "your position and path on the map"],
   ["compass", "COMPASS + MOTION", "radar direction and the heading arrow"],
-  ["mic", "MICROPHONE", "hear ultrasound pings (only while EAR is on)"],
+  ["mic", "MICROPHONE", "hear ultrasound pings (always listening while the tab is open)"],
   ["notif", "NOTIFICATIONS", "new messages while the tab is in the background"],
   ["net", "INTERNET MAP", "street / satellite tiles, only when you pick them · no prompt needed"],
 ];
@@ -1011,7 +1030,7 @@ async function allowAll() {
   if ("Notification" in window && Notification.permission === "default") jobs.push(Promise.resolve(Notification.requestPermission()).catch(() => {}));
   if (navigator.geolocation) jobs.push(new Promise((res) => navigator.geolocation.getCurrentPosition(() => { startGeo(); res(); }, (e) => { GEO.err = e.code; res(); }, { enableHighAccuracy: true, timeout: 20000 })));
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
-    jobs.push(navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => { st.getTracks().forEach((t) => t.stop()); PS.mic = "ok"; }).catch(() => { PS.mic = "no"; }));
+    { earAsked = true; wakeAudio(); jobs.push(startListening().then(() => { PS.mic = S.listening ? "ok" : "no"; })); }
   await Promise.all(jobs);
   store.set("permDone", true);
   await refreshPermState();
@@ -1043,7 +1062,7 @@ function st(label, state) { // 1 on, 0 needed, -1 optional/not on this device
   const t = state === 1 ? ["✓ ON", "g"] : state === 0 ? ["✕ NEEDED", "d"] : state === -2 ? ["— NOT ON THIS DEVICE", "q"] : ["○ OPTIONAL", "q"];
   return '<div class="st"><span>' + label + '</span><i class="' + t[1] + '">' + t[0] + "</i></div>";
 }
-const stOf = (k) => (PS[k] === "ok" ? 1 : PS[k] === "na" ? -2 : PS[k] === "no" ? 0 : (k === "mic" || k === "notif" ? -1 : 0));
+const stOf = (k) => (PS[k] === "ok" ? 1 : PS[k] === "na" ? -2 : PS[k] === "no" ? 0 : (k === "notif" ? -1 : 0));
 const how = (k) => (PS[k] === "no" ? '<div class="how"><b>Blocked by the browser.</b> ' + unblockHow(k) + "</div>" : "");
 function openApp() {
   const fallback = location.href.replace(/[#?].*$/, "").replace(/index\.html$/, "") + "SignalLayer.apk";
@@ -1069,7 +1088,7 @@ function renderGuide() {
     if (!S.headingLive && typeof DeviceOrientationEvent !== "undefined") b.push('<button class="btn" type="button" data-g="compass">ALLOW COMPASS + MOTION</button>');
     b.push('<p class="sm">Computers have no compass: the radar then turns slowly by itself.</p>');
   } else if (k === "mic") {
-    b.push("<p>Optional. Only used to hear ultrasound chat messages while EAR is on. Nothing is recorded.</p>");
+    b.push("<p>Recommended. The ear is always on: it listens for ultrasound chat messages the whole time this tab is open. It is analysed live; nothing is recorded or uploaded.</p>");
     b.push(st("Microphone", stOf("mic")) + how("mic"));
     if (PS.mic !== "ok" && PS.mic !== "na") b.push('<button class="btn" type="button" data-g="mic">ALLOW MICROPHONE</button>');
     b.push('<p class="sm">For sending: turn the media volume up. Small kids and pets may hear a faint whine.</p>');
@@ -1090,7 +1109,7 @@ function renderGuide() {
   } else {
     b.push("<p>Here is what is ready. You can change anything later: SETTINGS › ACCESS.</p>");
     b.push(st("Location", stOf("gps")) + st("Compass", S.headingLive ? 1 : -1) + st("Microphone", stOf("mic")) + st("Notifications", stOf("notif")));
-    b.push('<div class="hd">QUICK TIPS</div><ul><li>DEMO at the top shows example signals</li><li>MAP ▸ on the radar: your position, path, heat map</li><li>EAR on = listen for ultrasound messages</li><li>SETTINGS has everything else, including this guide</li></ul>');
+    b.push('<div class="hd">QUICK TIPS</div><ul><li>DEMO at the top shows example signals</li><li>MAP ▸ on the radar: your position, path, heat map</li><li>EAR ON = always listening for ultrasound messages</li><li>SETTINGS has everything else, including this guide</li></ul>');
   }
   $("gBody").innerHTML = b.join("");
   $("gBack").style.visibility = gStep === 0 ? "hidden" : "visible";
@@ -1103,7 +1122,7 @@ async function guideAction(a) {
     await enableCompass();
     if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") { try { await DeviceMotionEvent.requestPermission(); } catch (e) {} }
     await new Promise((r) => setTimeout(r, 700));
-  } else if (a === "mic") { try { const stv = await navigator.mediaDevices.getUserMedia({ audio: true }); stv.getTracks().forEach((t) => t.stop()); PS.mic = "ok"; } catch (e) { PS.mic = "no"; } }
+  } else if (a === "mic") { earAsked = true; wakeAudio(); try { await startListening(); PS.mic = S.listening ? "ok" : "no"; } catch (e) { PS.mic = "no"; } }
   else if (a === "notif") { try { await Notification.requestPermission(); } catch (e) {} }
   else if (a === "open") { openApp(); return; }
   await refreshPermState();
@@ -1114,7 +1133,7 @@ $("gNext").addEventListener("click", () => { if (gStep === GSTEPS.length - 1) { 
 $("gBack").addEventListener("click", () => { if (gStep > 0) gStep--; renderGuide(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && $("perm").classList.contains("on")) refreshPermState().then(renderGuide); });
 function showPerms() { showGuide(1); }
-function maybeAskPerms() { if (!store.get("guideDone", false)) { store.set("guideDone", true); showGuide(0); } else { refreshPermState(); startGeoIfAllowed(); } }
+function maybeAskPerms() { if (!store.get("guideDone", false)) { store.set("guideDone", true); showGuide(0); } else { refreshPermState(); startGeoIfAllowed(); } ensureEar(); }
 async function startGeoIfAllowed() { try { if ((await navigator.permissions.query({ name: "geolocation" })).state === "granted") startGeo(); } catch (e) {} }
 $("permLater").addEventListener("click", () => { store.set("permDone", true); $("perm").classList.remove("on"); });
 $("cAllow").addEventListener("click", showPerms);
@@ -1194,7 +1213,7 @@ $("key").addEventListener("input", (e) => { S.key = e.target.value; store.set("k
 $("compose").addEventListener("submit", (e) => { e.preventDefault(); const v = $("msg").value.trim(); if (!v) return; $("msg").value = ""; $("msg").blur(); sendSound(v); });
 $("cCompass").addEventListener("click", enableCompass);
 $("cDemo").addEventListener("click", () => { S.demo = !S.demo; store.set("demo", S.demo); updateChips(); });
-const toggleEar = () => (S.listening ? stopListening() : startListening());
+const toggleEar = () => { earAsked = true; wakeAudio(); if (!S.listening) ensureEar(); if (PS.mic === "no") showGuide(GSTEPS.indexOf("mic")); };
 $("cMic").addEventListener("click", toggleEar);
 $("tMic").addEventListener("click", toggleEar);
 const rangeToPos = (r) => Math.round(Math.log(r / 2) / Math.log(1000) * 1000);
@@ -1219,7 +1238,7 @@ if (window.ResizeObserver) new ResizeObserver(() => sizeRadar()).observe($("stag
 $("msg").addEventListener("focus", () => document.body.classList.add("typing"));
 $("msg").addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== $("msg")) document.body.classList.remove("typing"); }, 150));
 if (window.visualViewport) visualViewport.addEventListener("resize", () => { $("v-radar").scrollTop = 0; });
-document.addEventListener("visibilitychange", () => { if (document.hidden && S.listening) stopListening(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (AC && AC.state !== "running") AC.resume().then(updateChips, () => {}); ensureEar(); } });
 
 // ------------------------------------------------------------------ start
 setTheme(S.theme);
