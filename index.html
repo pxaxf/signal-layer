@@ -113,7 +113,7 @@ main.settings .view.sv{top:46px}
   h1{font-size:17px}
   .meta{font-size:9px;line-height:1.3}
   .stage{min-height:140px;flex-grow:2.6}
-  #chat{min-height:64px;padding:6px 12px}
+  #chat{min-height:64px}.page{padding:6px 20px}.page .chathead{margin:-6px -20px 0;padding:6px 20px 3px;top:-6px}
   form#compose{padding:6px 10px}
   nav{padding-top:4px}
   nav button{height:40px}
@@ -138,8 +138,40 @@ main.settings .view.sv{top:46px}
 .range label{font-size:10px;color:var(--gray);min-width:94px;text-align:right}
 .range input{flex:1;accent-color:var(--acc)}
 .range span{color:var(--gray);font-weight:700}
-#chat{flex:1 1 0;min-height:84px;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px;margin:0 8px;border-top:1px solid var(--line)}
+#chat{flex:1 1 0;min-height:84px;position:relative;touch-action:pan-y;overflow:hidden;margin:2px 8px 0;border:1px solid var(--line);border-radius:var(--r);transition:border-color .2s}
+#chat.world{border-color:color-mix(in srgb,var(--cell) 55%,var(--line))}
+#chat.flash{border-color:var(--acc)}
 body[data-theme=layer] #chat{background:rgba(10,8,16,.86)}
+#pages{display:flex;width:200%;height:100%;transition:transform .34s cubic-bezier(.3,.9,.25,1)}
+#chat.world #pages{transform:translateX(-50%)}
+.page{width:50%;height:100%;overflow-y:auto;padding:8px 22px 8px 22px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+.page .chathead{position:sticky;top:-8px;margin:-8px -22px 0;padding:8px 22px 4px;background:var(--bg);z-index:1;cursor:pointer}
+body[data-theme=layer] .page .chathead{background:#0A0810}
+.edge{position:absolute;top:0;bottom:0;width:20px;border:none;background:transparent;cursor:pointer;z-index:3;padding:0;display:flex;align-items:center;justify-content:center}
+.edge.l{left:0}.edge.r{right:0}
+.edge::before{content:"";position:absolute;top:30%;bottom:30%;width:3px;background:var(--gray);opacity:.45;border-radius:2px}
+.edge.l::before{left:-1px}.edge.r::before{right:-1px}
+.edge span{writing-mode:vertical-rl;font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--gray);opacity:0}
+.edge.r span{transform:none}.edge.l span{transform:rotate(180deg)}
+#chat:not(.world) .edge.r::before,#chat.world .edge.l::before{opacity:1;animation:grip 1.1s ease-in-out infinite alternate}
+#chat:not(.world) .edge.r::before{background:var(--cell)}#chat.world .edge.l::before{background:var(--acc)}
+#chat:not(.world) .edge.r span{opacity:.9;color:var(--cell)}#chat.world .edge.l span{opacity:.9;color:var(--acc)}
+@keyframes grip{from{opacity:.35}to{opacity:1}}
+.edge.r.ping::before{animation:edgeping .6s ease-out 1;background:var(--cell);opacity:1}
+@keyframes edgeping{0%{box-shadow:0 0 0 0 var(--cell);width:6px}100%{box-shadow:0 0 14px 2px transparent;width:3px}}
+.tear{position:absolute;left:0;right:0;height:2px;pointer-events:none;opacity:0;z-index:2}
+#chat.tearing .tear{animation:tear .34s steps(6) 1}
+@keyframes tear{0%{opacity:.8;transform:translateY(0)}50%{opacity:.6;transform:translateY(30px)}100%{opacity:0;transform:translateY(60px)}}
+#term{font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;gap:0}
+#term .tl{display:grid;grid-template-columns:auto 5.5ch 1fr;gap:0 8px;word-break:break-word}
+#term .ts{color:var(--gray)}#term .tx{color:var(--txt);opacity:.86}
+#term .tg{font-weight:700}
+#term .k-rx .tx{opacity:1}
+.k-rx .tg{color:var(--ble)}.k-tx .tg{color:var(--acc)}.k-new .tg,.k-ok .tg{color:var(--cell)}.k-lost .tg{color:var(--gray)}
+.k-gps .tg{color:var(--sat)}.k-hdg .tg{color:var(--wlan)}.k-sys .tg,.k-stat .tg{color:#FFC857}.k-fail .tg{color:#FF4D8D}.k-boot .tg{color:var(--gray)}
+#term .cur{display:inline-block;width:.6em;height:2px;background:var(--cell);animation:blink 1.06s steps(1) infinite;margin:3px 0 0 calc(8ch + 5.5ch + 16px)}
+@keyframes blink{50%{opacity:0}}
+#termLive{position:sticky;bottom:0;align-self:flex-end;font:700 9px/1 ui-monospace,monospace;padding:5px 8px;border:1px solid var(--cell);color:var(--cell);background:var(--bg);border-radius:var(--r);cursor:pointer;display:none}
 .chathead{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.12em;color:var(--acc);font-family:ui-monospace,Menlo,monospace}
 .msg{max-width:78%;padding:6px 9px;border:1px solid var(--ble);border-radius:var(--r);background:rgba(255,255,255,.06);align-self:flex-start;word-wrap:break-word}
 .msg .m{font-size:9px;color:inherit;opacity:.85;margin-bottom:2px;font-family:ui-monospace,Menlo,monospace}
@@ -205,7 +237,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.32 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.33 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -229,7 +261,15 @@ a{color:var(--acc)}
         <div id="attrib"></div>
       </div>
       <div class="range"><span>−</span><input type="range" id="range" min="0" max="1000" aria-label="Range"><span>+</span><label id="rangeLbl" for="range">RANGE 50 m</label></div>
-      <div id="chat" aria-live="polite"></div>
+      <div id="chat">
+        <button type="button" class="edge l" id="edgeL" aria-label="Back to chat"><span>‹ CHAT</span></button>
+        <div id="pages">
+          <div class="page" id="chatPage" aria-live="polite"></div>
+          <div class="page" id="term" role="log" aria-label="Open world: everything that comes in"><div class="chathead" id="termHead"><span>OPEN WORLD · ENTRANCE</span><span id="termCount">● LIVE</span></div><div id="termRows"></div><div class="cur"></div><button type="button" id="termLive">↓ LIVE</button></div>
+        </div>
+        <button type="button" class="edge r" id="edgeR" aria-label="Open world: everything that comes in"><span>OPEN WORLD ›</span></button>
+        <i class="tear" style="top:20%;background:var(--cell)"></i><i class="tear" style="top:55%;background:var(--acc)"></i>
+      </div>
       <form id="compose" autocomplete="off">
         <button type="button" id="mode">PUBLIC</button>
         <input id="msg" maxlength="32" placeholder="message to everyone nearby" aria-label="Message">
@@ -292,11 +332,11 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.31)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.32)</a>. Android asks once to allow installing apps from your browser.</p>
         <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <div class="sec">// IS IT GENUINE?</div>
         <p class="note">Only install Signal Layer from this website or from the app itself (SEND UPDATE). The app only shares and installs copies signed with K Vibecoded's certificate; a fake or tampered file is refused. To check a downloaded file yourself:</p>
-        <p class="note" style="word-break:break-all">Version 1.0.31 file SHA-256:<br><b>6adf02f1dbd906845904c06c411edadcb75c44f1ee3bc3d2baaa7a9f7aace467</b></p>
+        <p class="note" style="word-break:break-all">Version 1.0.32 file SHA-256:<br><b>36ee0d72f6022d33e7c75bf2110a6eb915da23e3b3ee563cb6bc82ad42fe0f15</b></p>
         <p class="note" style="word-break:break-all">Signing certificate (CN=K Vibecoded) SHA-256:<br><b>0B:C5:43:E1:9F:1C:0A:08:97:62:FF:D4:0F:76:C5:A4:1F:DB:E8:62:BC:A5:91:5C:97:9A:16:21:1E:4F:F8:44</b></p>
         <p class="note">In the app: SETTINGS › APP shows "✓ OFFICIAL BUILD" when it is genuine.</p>
         <p><button class="chip" type="button" id="aboutInstall" style="width:100%;height:44px">HOW TO INSTALL + UPDATE THE APP</button></p>
@@ -423,12 +463,44 @@ function addMsg(m) {
   }
   if (S.chat.length > 80) S.chat.shift();
   renderChat();
+  if (m.sys) tlog("sys", "SYS", m.text);
+  else if (m.mine) tlog("tx", "TX", (m.secret ? "[private] " : "") + m.text + "  ·  via " + (m.via || "SOUND"));
+  else tlog("rx", "RX", (m.locked ? "[locked message]" : (m.secret ? "[private] " : "") + m.text) + "  ·  " + (m.via || "?"));
+}
+
+// ------------------------------------------------------------------ OPEN WORLD: the side chat, a live terminal of everything that comes in
+// Memory only (gone when the tab closes), like the chat.
+var TERM_N = 0, termGreeted = false;
+function tlog(kind, tag, text) {
+  const rows = document.getElementById("termRows");
+  if (!rows || !text) return;
+  if (!termGreeted) { termGreeted = true; tlog("sys", "WORLD", "OPEN WORLD · ENTRANCE · everything that reaches this tab, live · nothing is saved"); }
+  const page = $("term"), atEnd = page.scrollHeight - page.scrollTop - page.clientHeight < 30;
+  const d = document.createElement("div");
+  d.className = "tl k-" + kind;
+  d.innerHTML = '<span class="ts">' + new Date().toTimeString().slice(0, 8) + '</span><span class="tg">' + esc(tag) + '</span><span class="tx">' + esc(String(text)) + "</span>";
+  rows.appendChild(d);
+  TERM_N++;
+  while (rows.childElementCount > 600) rows.removeChild(rows.firstChild);
+  $("termCount").textContent = "● LIVE · " + TERM_N;
+  if (atEnd) page.scrollTop = page.scrollHeight;
+  if (!$("chat").classList.contains("world") && (kind === "rx" || kind === "new")) { const e = $("edgeR"); e.classList.remove("ping"); void e.offsetWidth; e.classList.add("ping"); }
+}
+function setWorld(on) {
+  const c = $("chat");
+  if (c.classList.contains("world") === on) return;
+  c.classList.toggle("world", on);
+  c.classList.remove("tearing"); void c.offsetWidth; c.classList.add("tearing");
+  c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 260);
+  if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+  if (on) { const p = $("term"); p.scrollTop = p.scrollHeight; }
+  store.set("world", on);
 }
 function renderChat() {
-  const box = $("chat");
+  const box = $("chatPage");
   const mode = S.priv ? "PRIVATE · KEY " + (K.pass ? hex([K.hint]) : "--") : "PUBLIC";
-  let html = '<div class="chathead"><span>CHAT · ALL PINGS</span><span>' + mode + "</span></div>";
-  if (!S.chat.length) html += '<div class="empty">no messages yet<br>write below · the ear is always listening</div>';
+  let html = '<div class="chathead" data-flip="1"><span>CHAT · ALL PINGS</span><span>' + mode + "</span></div>";
+  if (!S.chat.length) html += '<div class="empty">no messages yet<br>write below · the ear is always listening<br>touch the frame of this box for OPEN WORLD ›</div>';
   for (const m of S.chat) {
     const t = m.at.toTimeString().slice(0, 5);
     const cls = m.sys ? "sys" : m.mine ? "mine" : m.locked ? "locked" : m.secret ? "key" : "";
@@ -491,7 +563,7 @@ async function startListening() {
         let best = 0, sum = 0;
         for (let t = 0; t < 17; t++) { let s1 = 0, s2 = 0; const c = coeff[t]; for (let i = 0; i < BLOCK; i++) { const s0 = st.buf[i] + c * s1 - s2; s2 = s1; s1 = s0; } e[t] = s1 * s1 + s2 * s2 - c * s1 * s2; sum += e[t]; if (e[t] > e[best]) best = t; }
         const dom = (e[best] > 2e8 && e[best] > 8 * (sum - e[best]) / 16) ? best : -1;
-        if (st.state === 0) { st.startRun = dom === 16 ? st.startRun + 1 : 0; if (st.startRun >= 10) { st.state = 1; st.armed = 0; } continue; }
+        if (st.state === 0) { st.startRun = dom === 16 ? st.startRun + 1 : 0; if (st.startRun >= 10) { st.state = 1; st.armed = 0; tlog("stat", "SOUND", "start tone 17.1 kHz heard · receiving…"); } continue; }
         if (st.state === 1) { if (dom === 16) { if (++st.armed > 60) st.state = 0; continue; } st.state = 2; st.inSym = 0; st.len = -1; st.nibs = []; st.acc.fill(0); }
         if (st.inSym >= 1 && st.inSym <= 4) for (let i = 0; i < 16; i++) st.acc[i] += e[i];
         if (++st.inSym === 6) {
@@ -502,7 +574,8 @@ async function startListening() {
             const data = new Uint8Array(st.len); let s = st.len;
             for (let i = 0; i < st.len; i++) { data[i] = (st.nibs[2 + i * 2] << 4) | st.nibs[3 + i * 2]; s += data[i]; }
             const chk = (st.nibs[st.nibs.length - 2] << 4) | st.nibs[st.nibs.length - 1];
-            if ((s & 255) === chk) openFrame(data, "SOUND");
+            if ((s & 255) === chk) { tlog("ok", "SOUND", "frame decoded · " + st.len + " bytes"); openFrame(data, "SOUND"); }
+            else tlog("fail", "SOUND", "heard a message, checksum wrong (too far or too quiet?)");
             st.state = 0; st.startRun = 0;
           }
         }
@@ -511,6 +584,7 @@ async function startListening() {
     const mute = ctx.createGain(); mute.gain.value = 0;
     src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
     rx = { stream, proc, src };
+    tlog("ok", "EAR", "listening · 17.1–19.7 kHz · " + Math.round(ctx.sampleRate / 100) / 10 + " kHz sampling");
     stream.getTracks().forEach((t) => t.addEventListener("ended", () => { rx = null; S.listening = false; updateChips(); setTimeout(ensureEar, 1500); }));
     S.listening = true;
   } catch (err) {
@@ -547,7 +621,9 @@ function onOrient(e) {
   h = (h + ang + 360) % 360;
   const d = ((h - S.heading + 540) % 360) - 180;
   S.heading = (S.heading + d * 0.2 + 360) % 360;
-  if (!S.headingLive) { S.headingLive = true; updateChips(); }
+  if (!S.headingLive) { S.headingLive = true; updateChips(); tlog("ok", "HDG", "compass live"); }
+  const now = Date.now(), dd = Math.abs(((S.heading - (S.hdLog ?? -999)) + 540) % 360 - 180);
+  if (S.hdLog === undefined || (dd >= 20 && now - (S.hdLogAt || 0) > 2500)) { S.hdLog = S.heading; S.hdLogAt = now; const n = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(S.heading / 45) % 8]; tlog("hdg", "HDG", "heading " + String(Math.round(S.heading) % 360).padStart(3, "0") + "° " + n); }
 }
 async function enableCompass() {
   try {
@@ -807,7 +883,7 @@ async function boot() {
   const el = $("boot");
   if (!["layer", "cyber", "phosphor"].includes(S.theme)) { el.classList.add("gone"); setTimeout(maybeAskPerms, 600); return; }
   const L = [];
-  const add = (lvl, txt) => L.push({ lvl, txt });
+  const add = (lvl, txt) => { L.push({ lvl, txt }); if (lvl !== "hd") tlog(lvl === "fa" ? "fail" : lvl === "wa" ? "stat" : "boot", "BOOT", txt); };
   const ua = navigator.userAgent;
   const os = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Mac/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "unknown";
   const br = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "browser";
@@ -870,11 +946,12 @@ function startGeo() {
     const { latitude: la, longitude: lo, accuracy: ac } = p.coords;
     if (isNaN(GEO.lat0)) { GEO.lat0 = la; GEO.lon0 = lo; }
     const [x, y] = toLocal(la, lo);
+    if (!GEO.fix || Date.now() - (GEO.logAt || 0) > 10000) { GEO.logAt = Date.now(); tlog("gps", "GPS", "fix " + Math.abs(la).toFixed(5) + (la >= 0 ? "N " : "S ") + Math.abs(lo).toFixed(5) + (lo >= 0 ? "E" : "W") + " · ±" + Math.round(ac) + " m" + (p.coords.altitude != null ? " · alt " + Math.round(p.coords.altitude) + " m" : "") + (p.coords.speed > 0.5 ? " · " + (p.coords.speed * 3.6).toFixed(1) + " km/h" : "")); }
     GEO.x = x; GEO.y = y; GEO.acc = ac; GEO.fix = true; GEO.at = Date.now(); GEO.err = 0;
     const t = GEO.track;
     if (ac <= 40 && (!t.length || Math.hypot(x - t[t.length - 1][0], y - t[t.length - 1][1]) >= 2)) { t.push([x, y, busyHere()]); if (t.length > 3000) t.splice(0, 1500); }
     updateChips(); renderPerms();
-  }, (e) => { GEO.err = e.code; updateChips(); renderPerms(); if (e.code === 1) { navigator.geolocation.clearWatch(GEO.watch); GEO.watch = null; } },
+  }, (e) => { if (GEO.err !== e.code) tlog("fail", "GPS", ["", "not allowed", "position unavailable", "timed out"][e.code] || "error"); GEO.err = e.code; updateChips(); renderPerms(); if (e.code === 1) { navigator.geolocation.clearWatch(GEO.watch); GEO.watch = null; } },
   { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
 }
 // Demo signals get a fixed place in the world (relative to your first fix), so walking around changes the view.
@@ -1170,6 +1247,25 @@ document.querySelectorAll("#optBase button").forEach((b) => b.addEventListener("
 document.querySelectorAll("#optView button").forEach((b) => b.addEventListener("click", () => { MAPV.view = b.dataset.w; store.set("mapView", MAPV.view); heatAt = 0; applyMapUi(); syncMapOpts(); }));
 $("openMap").addEventListener("click", () => { setView("radar"); MAPV.on = true; startGeo(); applyMapUi(); });
 $("accAll").addEventListener("click", allowAll);
+// Side chat: touch the frame (left/right edge or the header strip) or swipe sideways to switch CHAT <-> OPEN WORLD.
+$("edgeR").addEventListener("click", () => setWorld(!$("chat").classList.contains("world")));
+$("edgeL").addEventListener("click", () => setWorld(!$("chat").classList.contains("world")));
+$("chat").addEventListener("click", (e) => { if (e.target.closest(".chathead")) setWorld(!$("chat").classList.contains("world")); });
+$("termLive").addEventListener("click", () => { const p = $("term"); p.scrollTop = p.scrollHeight; });
+$("term").addEventListener("scroll", () => { const p = $("term"); $("termLive").style.display = p.scrollHeight - p.scrollTop - p.clientHeight > 60 ? "block" : "none"; }, { passive: true });
+(() => {
+  let sx = 0, sy = 0, on = false;
+  const c = $("chat");
+  c.addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; on = true; }, { passive: true });
+  c.addEventListener("pointerup", (e) => {
+    if (!on) return; on = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > 1.6 * Math.abs(dy)) setWorld(dx < 0);
+  }, { passive: true });
+  c.addEventListener("pointercancel", () => { on = false; });
+})();
+addEventListener("online", () => tlog("ok", "NET", "online"));
+addEventListener("offline", () => tlog("fail", "NET", "offline · map tiles paused, chat over sound still works"));
 $("accGuide").addEventListener("click", () => showGuide(0));
 $("aboutInstall").addEventListener("click", () => showGuide(GSTEPS.indexOf("app")));
 $("aboutOpen").addEventListener("click", openApp);
@@ -1212,7 +1308,12 @@ $("key").value = S.key;
 $("key").addEventListener("input", (e) => { S.key = e.target.value; store.set("key", S.key); K.pass = null; clearTimeout(keyTimer); keyTimer = setTimeout(updateKeyInfo, 450); });
 $("compose").addEventListener("submit", (e) => { e.preventDefault(); const v = $("msg").value.trim(); if (!v) return; $("msg").value = ""; $("msg").blur(); sendSound(v); });
 $("cCompass").addEventListener("click", enableCompass);
-$("cDemo").addEventListener("click", () => { S.demo = !S.demo; store.set("demo", S.demo); updateChips(); });
+$("cDemo").addEventListener("click", () => { S.demo = !S.demo; store.set("demo", S.demo); updateChips(); logDemo(); });
+function logDemo() {
+  const tn = ["WIFI", "BT", "CELL"];
+  if (S.demo) { DEMO.forEach((x) => tlog("new", "+" + (tn[x.t] || "SIG"), "[demo] " + x.n + " · ~" + x.d + " m · dir " + String(x.b).padStart(3, "0") + "°")); tlog("new", "+SAT", "[demo] " + SATS.length + " satellites"); }
+  else tlog("lost", "-ALL", "demo signals off");
+}
 const toggleEar = () => { earAsked = true; wakeAudio(); if (!S.listening) ensureEar(); if (PS.mic === "no") showGuide(GSTEPS.indexOf("mic")); };
 $("cMic").addEventListener("click", toggleEar);
 $("tMic").addEventListener("click", toggleEar);
@@ -1243,6 +1344,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { if
 // ------------------------------------------------------------------ start
 setTheme(S.theme);
 applyMode(); updateChips(); grain(); sizeRadar(); renderChat();
+tlog("sys", "WORLD", "entrance open · " + (navigator.onLine ? "online" : "offline") + " · " + screen.width + "×" + screen.height + " · " + (navigator.language || ""));
+if (S.demo) logDemo();
+if (store.get("world", false)) setWorld(true);
 if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") enableCompass();
 boot();
 applyMapUi(); updateChips();

@@ -34,6 +34,10 @@ Live: https://pxaxf.github.io/signal-layer/
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
 
+## 1.0.32 (app) · Web 1.0.33
+- Side chat OPEN WORLD · ENTRANCE: touch the frame of the chat box (left/right edge or its header) or swipe sideways to switch between the public chat and a live terminal.
+- The terminal prints everything that comes in: received and sent messages, system posts, send results per method, signals appearing (+) and lost (-), scan totals, GPS fixes, compass turns, start-up checks, sound reception (start tone, decoded frames, broken frames). Memory only, wiped with the chat.
+
 ## 1.0.31 (app) · Web 1.0.32
 - The ear is always on: app and website listen for ultrasound messages whenever they run and the microphone is allowed (website: the first tap wakes the audio, browsers require that).
 - Sound messages go out at full strength: full-scale tones, three copies instead of two, and the app turns the media volume to maximum just for the message and back afterwards. With headphones or a Bluetooth speaker connected, the app keeps the volume and plays through the phone speaker instead.
