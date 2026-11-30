@@ -18,11 +18,14 @@ body[data-theme=light] .wa,body[data-theme=light] .q,body[data-theme=light] .chi
 body[data-theme=light] .ok,body[data-theme=light] .g{color:#0B8A55}
 body[data-theme=frontline]{--bg:#0B0E13;--panel:rgba(20,26,34,.9);--line:#2A3442;--acc:#FFA726;--accDim:#7A5420;--gray:#B7C2CF;--dim:#3A4554;--on:#0B0E13;--r:2px;--font:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;--wlan:#FF6A3D;--ble:#F4F7FA;--cell:#39E1FF;--sat:#FFD54A}
 body[data-theme=sync]{--bg:#100818;--panel:rgba(26,15,38,.9);--line:#3B2652;--acc:#9BE34A;--accDim:#4E7A2A;--gray:#C7B8E0;--dim:#4A3866;--on:#100818;--r:0px;--font:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;--wlan:#FF7A1A;--ble:#F3EEFF;--cell:#9BE34A;--sat:#B98CFF}
-body[data-theme=pale]{--bg:#0D1522;--panel:rgba(20,32,51,.85);--line:#2B3B55;--acc:#B7D3FF;--accDim:#5A6F92;--gray:#C3CFE2;--dim:#3D4C66;--on:#0D1522;--r:12px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#FF4057;--ble:#FFFFFF;--cell:#9EEBFF;--sat:#C9D4FF}
+body[data-theme=pale]{--bg:#0B1220;--panel:rgba(18,28,46,.9);--line:#34476A;--acc:#CFE3FF;--accDim:#5F7598;--gray:#D0DAEA;--dim:#46587A;--on:#0B1220;--r:2px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wlan:#FF3B55;--ble:#FFFFFF;--cell:#8FE6FF;--sat:#B9C8FF}
 body[data-theme=cyber]{--bg:#07060C;--panel:#0E0C16;--line:#2B1F3A;--acc:#FCEE0A;--accDim:#7A7406;--gray:#B9C3D6;--dim:#3B3550;--on:#07060C;--r:0px;--font:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;--wlan:#FF2A6D;--ble:#EFFFFF;--cell:#05D9E8;--sat:#B967FF}
 body[data-theme=frontline] h1,body[data-theme=sync] h1{font-weight:800}
 body[data-theme=sync] h1{font-family:Georgia,"Times New Roman",serif}
-body[data-theme=pale] h1{font-weight:300;letter-spacing:.28em}
+body[data-theme=pale] h1{font-weight:500;letter-spacing:.3em}
+body[data-theme=phosphor]{--bg:#020704;--panel:#06120A;--line:#14361F;--acc:#39FF7A;--accDim:#1C7A3C;--txt:#C8FFD8;--gray:#7FCC97;--dim:#1F4A2C;--on:#020704;--r:0px;--font:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;--wlan:#FFB000;--ble:#C8FFD8;--cell:#39FF7A;--sat:#5FE0FF}
+body[data-theme=phosphor] h1{text-shadow:0 0 8px rgba(57,255,122,.6)}
+body[data-theme=phosphor] #crt,body[data-theme=phosphor] #grain{display:block}
 body[data-theme=cyber] h1{text-shadow:2px 0 rgba(255,42,109,.6),-2px 0 rgba(5,217,232,.5)}
 body[data-theme=cyber] #crt,body[data-theme=cyber] #grain{display:block}
 body[data-theme=frontline] header,body[data-theme=sync] header,body[data-theme=pale] header{margin:6px 8px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
@@ -171,7 +174,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.27 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.28 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -212,6 +215,12 @@ a{color:var(--acc)}
         <div class="sec">// HOW IT TRAVELS</div>
         <div class="row"><div><b>ULTRASOUND</b><small>17–20 kHz tones from the speaker, a few metres</small></div><span class="chip ok" style="cursor:default">ON</span></div>
         <div class="row"><div><b>LISTEN WITH MICROPHONE</b><small>analysed live in this tab, nothing is recorded or uploaded</small></div><button class="toggle" id="tMic" type="button" aria-label="Listen with microphone"></button></div>
+        <div class="sec">// ANY DISTANCE · SMS</div>
+        <p class="note">Sends the message (encrypted in PRIVATE mode) through your SMS app: any distance with mobile coverage, and over satellite on phones and carriers that offer satellite texting. You pick who gets it.</p>
+        <button class="btn" type="button" id="smsSend">SEND MESSAGE BOX TEXT VIA SMS</button>
+        <p class="note">Got a Signal Layer SMS? Paste it here to read it (private ones need the same key):</p>
+        <textarea class="field" id="pasteIn" rows="3" placeholder="paste the whole SMS (it contains SLP1:…)" aria-label="Paste a Signal Layer SMS"></textarea>
+        <button class="chip" type="button" id="pasteRead">READ IT</button>
         <p class="note">Bluetooth, Wi-Fi Aware, Wi-Fi Direct and flashlight need the Android app: browsers are not allowed to send or receive those. Turn the volume up for ultrasound; small kids and pets may hear a faint whine.</p>
       </div>
     </section>
@@ -250,7 +259,7 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.27)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.28)</a>. Android asks once to allow installing apps from your browser.</p>
         <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <p class="note"><button class="chip" type="button" id="aboutAllow">ALLOW ACCESS…</button></p>
         <div class="sec">// PRIVACY</div>
@@ -301,7 +310,8 @@ const PAL = {
   dark: { bg: "#121317", acc: "#FF5A66", accDim: "#8A3A44", txt: "#FFFFFF", gray: "#AEB0BA", dim: "#4A4C55", types: ["#FF4D5E", "#FFFFFF", "#B6FF3C", "#4FD2FF"], back: 0, mono: false },
   frontline: { bg: "#0B0E13", acc: "#FFA726", accDim: "#7A5420", txt: "#F4F7FA", gray: "#B7C2CF", dim: "#3A4554", types: ["#FF6A3D", "#F4F7FA", "#39E1FF", "#FFD54A"], back: 0.5, mono: false },
   sync: { bg: "#100818", acc: "#9BE34A", accDim: "#4E7A2A", txt: "#F3EEFF", gray: "#C7B8E0", dim: "#4A3866", types: ["#FF7A1A", "#F3EEFF", "#9BE34A", "#B98CFF"], back: 0.55, mono: false },
-  pale: { bg: "#0D1522", acc: "#B7D3FF", accDim: "#5A6F92", txt: "#FFFFFF", gray: "#C3CFE2", dim: "#3D4C66", types: ["#FF4057", "#FFFFFF", "#9EEBFF", "#C9D4FF"], back: 0.5, mono: false },
+  pale: { bg: "#0B1220", acc: "#CFE3FF", accDim: "#5F7598", txt: "#FFFFFF", gray: "#D0DAEA", dim: "#46587A", types: ["#FF3B55", "#FFFFFF", "#8FE6FF", "#B9C8FF"], back: 0.55, mono: false },
+  phosphor: { bg: "#020704", acc: "#39FF7A", accDim: "#1C7A3C", txt: "#C8FFD8", gray: "#7FCC97", dim: "#1F4A2C", types: ["#FFB000", "#C8FFD8", "#39FF7A", "#5FE0FF"], back: 0.8, mono: true },
   cyber: { bg: "#07060C", acc: "#FCEE0A", accDim: "#7A7406", txt: "#EFFFFF", gray: "#B9C3D6", dim: "#3B3550", types: ["#FF2A6D", "#EFFFFF", "#05D9E8", "#B967FF"], back: 0.75, mono: true },
   light: { bg: "#F3F4F7", acc: "#5236E8", accDim: "#B4A9F5", txt: "#14161B", gray: "#4B5262", dim: "#BAC0CC", types: ["#D81E5B", "#14161B", "#0B8A55", "#1E6FD9"], back: 0, mono: false, light: true },
   oled: { bg: "#000000", acc: "#FFFFFF", accDim: "#262626", txt: "#FFFFFF", gray: "#8A8A8A", dim: "#2A2A2A", types: ["#FF3B4A", "#FFFFFF", "#A8FF3C", "#4FD8FF"], back: 0, mono: false },
@@ -536,7 +546,10 @@ const ELEV = 32 * Math.PI / 180, sinE = Math.sin(ELEV), cosE = Math.cos(ELEV), F
 function drawRadar(now) {
   const pal = P(), t = now / 1000;
   if (!S.headingLive) S.heading = (t * 6) % 360;
-  const hd = S.heading;
+  // Smoothed heading: compass events arrive less often than frames, so turn a little every frame.
+  if (S.hdShown === undefined) S.hdShown = S.heading;
+  { const dtH = Math.min(100, Math.max(0, now - (S.hdAt || now))); const diff = ((S.heading - S.hdShown + 540) % 360) - 180; S.hdShown = (S.hdShown + diff * (1 - Math.exp(-dtH / 55)) + 360) % 360; S.hdAt = now; }
+  const hd = S.hdShown;
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
   const farS = FOC / (FOC + cosE), nearS = FOC / (FOC - cosE);
@@ -635,7 +648,7 @@ function drawBackdrop() {
   bg.width = w; bg.height = h;
   const c = bg.getContext("2d");
   c.clearRect(0, 0, w, h);
-  if (S.theme === "frontline" || S.theme === "sync" || S.theme === "pale" || S.theme === "cyber" || S.theme === "light") { art(c, w, h); return; }
+  if (["frontline", "sync", "pale", "cyber", "light", "phosphor"].includes(S.theme)) { art(c, w, h); return; }
   if (S.theme !== "layer") return;
   const sc = 5, bw = Math.ceil(w / sc), bh = Math.ceil(h / sc);
   const img = c.createImageData(bw, bh);
@@ -690,10 +703,21 @@ function art(c, w, h) {
       c.strokeStyle = "rgba(255,122,26," + (0.13 * fade) + ")"; c.lineWidth = 0.8; c.stroke(); } }
     c.fillStyle = "rgba(255,122,26,.19)"; c.fillRect(0, h * 0.04, w, 3);
   } else if (t === "pale") {
-    grad("#0C1420", "#1C2D48"); glow(w * 0.5, -h * 0.05, w, "rgba(221,235,255,.22)"); glow(w * 0.2, h * 0.9, w * 0.8, "rgba(158,235,255,.13)"); glow(w * 0.82, h * 0.35, 6, "rgba(255,64,87,.4)");
-    c.lineWidth = 1.2; c.strokeStyle = "rgba(255,255,255,.1)"; c.beginPath(); c.arc(w * 0.78, h * 0.16, w * 0.22, 0, 7); c.stroke();
-    c.strokeStyle = "rgba(255,255,255,.05)"; c.beginPath(); c.arc(w * 0.78, h * 0.16, w * 0.26, 0, 7); c.stroke();
-    c.strokeStyle = "rgba(255,255,255,.03)"; c.lineWidth = 0.5; for (let y = 0; y < h; y += 6) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    grad("#0A1220", "#15233B");
+    const mx = w * 0.72, my = h * 0.18, mr = w * 0.15, hz = h * 0.58;
+    glow(mx, my, mr * 3.2, "rgba(221,235,255,.19)");
+    c.fillStyle = "rgba(238,244,255,.15)"; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill();
+    c.fillStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.arc(mx - mr * 0.18, my - mr * 0.12, mr * 0.78, 0, 7); c.fill();
+    const wg = c.createLinearGradient(0, hz, 0, h); wg.addColorStop(0, "#0E1A2E"); wg.addColorStop(1, "#070D18"); c.fillStyle = wg; c.fillRect(0, hz, w, h - hz);
+    c.strokeStyle = "rgba(221,235,255,.25)"; c.lineWidth = 0.8; c.beginPath(); c.moveTo(0, hz); c.lineTo(w, hz); c.stroke();
+    for (let i = 0; i < 26; i++) { const f = i / 25, y = hz + 6 + f * (h - hz) * 0.85, half = mr * (0.35 + f * 1.4) * (0.6 + rnd() * 0.5), off = (rnd() - 0.5) * mr * 0.4;
+      c.strokeStyle = "rgba(221,235,255," + (0.28 * (1 - f * 0.7)) + ")"; c.lineWidth = 0.8 + f * 1.6; c.beginPath(); c.moveTo(mx - half + off, y); c.lineTo(mx + half + off, y); c.stroke(); }
+    c.strokeStyle = "rgba(255,255,255,.05)"; c.lineWidth = 0.5; for (let y = 0; y < hz; y += 7) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    glow(w * 0.16, h * 0.38, 7, "rgba(255,59,85,.44)");
+  } else if (t === "phosphor") {
+    grad("#030A05", "#010402"); glow(w * 0.5, h * 0.45, Math.max(w, h) * 0.7, "rgba(57,255,122,.13)");
+    c.fillStyle = "rgba(57,255,122,.08)"; for (let y = 16; y < h; y += 16) for (let x = 9; x < w; x += 9) if (rnd() < 0.07) c.fillRect(x, y - 10, 5, 10);
+    c.fillStyle = "rgba(57,255,122,.04)"; for (let y = 0; y < h; y += 3) c.fillRect(0, y, w, 1);
   } else {
     grad("#07060C", "#1A0622"); const hz = h * 0.64; glow(w * 0.5, hz, w * 0.9, "rgba(255,42,109,.25)"); glow(w * 0.15, h * 0.15, w * 0.6, "rgba(252,238,10,.13)");
     for (let i = -12; i <= 12; i++) { const g0 = c.createLinearGradient(0, hz, 0, h); g0.addColorStop(0, "rgba(255,42,109,0)"); g0.addColorStop(1, "rgba(255,42,109,.44)"); c.strokeStyle = g0; c.lineWidth = 0.9; c.beginPath(); c.moveTo(w / 2 + i * w * 0.012, hz); c.lineTo(w / 2 + i * w * 0.14, h); c.stroke(); }
@@ -711,7 +735,7 @@ function grain() {
 // ------------------------------------------------------------------ boot terminal (real browser checks)
 async function boot() {
   const el = $("boot");
-  if (S.theme !== "layer" && S.theme !== "cyber") { el.classList.add("gone"); setTimeout(maybeAskPerms, 600); return; }
+  if (!["layer", "cyber", "phosphor"].includes(S.theme)) { el.classList.add("gone"); setTimeout(maybeAskPerms, 600); return; }
   const L = [];
   const add = (lvl, txt) => L.push({ lvl, txt });
   const ua = navigator.userAgent;
@@ -981,6 +1005,23 @@ document.querySelectorAll("#optBase button").forEach((b) => b.addEventListener("
 document.querySelectorAll("#optView button").forEach((b) => b.addEventListener("click", () => { MAPV.view = b.dataset.w; store.set("mapView", MAPV.view); heatAt = 0; applyMapUi(); syncMapOpts(); }));
 $("openMap").addEventListener("click", () => { setView("radar"); MAPV.on = true; startGeo(); applyMapUi(); });
 $("accAll").addEventListener("click", allowAll);
+// SMS: any distance (and satellite texting where the phone and carrier offer it). Same SLP1 format as the app.
+$("smsSend").addEventListener("click", async () => {
+  const text = $("msg").value.trim();
+  if (!text) { addMsg({ sys: true, text: "type a message in the box on the radar page first" }); setView("radar"); $("msg").focus(); return; }
+  if (S.priv && !(await deriveKey())) { addMsg({ sys: true, text: "enter a shared key (4+ characters) first" }); return; }
+  const f = await buildFrame(text, 120);
+  const b64 = btoa(String.fromCharCode(...f));
+  const body = (S.priv ? "Encrypted Signal Layer ping (open it with Signal Layer)" : "Signal Layer: " + text) + "\nSLP1:" + b64;
+  addMsg({ text, via: "SMS", mine: true, secret: S.priv });
+  location.href = "sms:?body=" + encodeURIComponent(body);
+});
+$("pasteRead").addEventListener("click", async () => {
+  const m = /SLP1:([A-Za-z0-9+/=]+)/.exec($("pasteIn").value);
+  if (!m) { addMsg({ sys: true, text: "no Signal Layer message found in the pasted text" }); return; }
+  try { const bin = atob(m[1]); const f = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) f[i] = bin.charCodeAt(i); await openFrame(f, "SMS"); $("pasteIn").value = ""; setView("radar"); }
+  catch (e) { addMsg({ sys: true, text: "that message could not be read" }); }
+});
 function applyMode() {
   $("mode").textContent = S.priv ? "PRIVATE" : "PUBLIC";
   $("mode").classList.toggle("priv", S.priv);
@@ -1012,7 +1053,7 @@ const NICE = [2, 3, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 100
 $("range").value = rangeToPos(S.range);
 const showRange = () => { $("rangeLbl").textContent = (S.theme === "layer" ? "RANGE " : "Range ") + fmt(S.range); };
 $("range").addEventListener("input", (e) => { let r = 2 * Math.pow(1000, e.target.value / 1000); for (const n of NICE) if (Math.abs(r / n - 1) < 0.09) { r = n; break; } S.range = r; store.set("range", r); showRange(); });
-const THEMES = [["layer", "LAYER", "violet haze, static, humming wires", "linear-gradient(#1B1528,#B7ACD0 60%,#07060B)"], ["glass", "GLASS", "frosted panels over deep colour", "linear-gradient(135deg,#3A6BFF,#6A2A90)"], ["dark", "DARK", "calm graphite, easy on the eyes", "#1B1C21"], ["oled", "OLED", "pure black, minimal, saves battery", "#000;border:1px solid #333"], ["frontline", "FRONTLINE", "tactical HUD, amber + cyan, hard edges", "linear-gradient(135deg,#131A24,#0B0E13 60%,#FFA726)"], ["sync", "SYNC", "purple + acid green, warning orange, hex grid", "linear-gradient(160deg,#1E0C30,#100818 60%,#9BE34A)"], ["pale", "PALE", "pale blue and white, one red accent", "linear-gradient(#DDEBFF,#1C2D48 55%,#0C1420)"], ["cyber", "CYBERPUNK", "neon yellow, magenta, glitch and grid", "linear-gradient(#07060C,#1A0622 60%,#FF2A6D)"], ["light", "LIGHT", "light mode: white paper, dark ink, crisp colours", "linear-gradient(135deg,#FFFFFF,#E9ECF2 60%,#B4A9F5)"]];
+const THEMES = [["layer", "LAYER", "violet haze, static, humming wires", "linear-gradient(#1B1528,#B7ACD0 60%,#07060B)"], ["glass", "GLASS", "frosted panels over deep colour", "linear-gradient(135deg,#3A6BFF,#6A2A90)"], ["dark", "DARK", "calm graphite, easy on the eyes", "#1B1C21"], ["oled", "OLED", "pure black, minimal, saves battery", "#000;border:1px solid #333"], ["frontline", "FRONTLINE", "tactical HUD, amber + cyan, hard edges", "linear-gradient(135deg,#131A24,#0B0E13 60%,#FFA726)"], ["sync", "SYNC", "purple + acid green, warning orange, hex grid", "linear-gradient(160deg,#1E0C30,#100818 60%,#9BE34A)"], ["pale", "PALE", "moonlight on still water, squared, one red accent", "radial-gradient(circle at 72% 30%,#EEF4FF 0 14%,transparent 15%),linear-gradient(#15233B,#0A1220 60%,#070D18)"], ["cyber", "CYBERPUNK", "neon yellow, magenta, glitch and grid", "linear-gradient(#07060C,#1A0622 60%,#FF2A6D)"], ["light", "LIGHT", "light mode: white paper, dark ink, crisp colours", "linear-gradient(135deg,#FFFFFF,#E9ECF2 60%,#B4A9F5)"], ["phosphor", "PHOSPHOR", "green phosphor terminal, scanlines, amber warnings", "repeating-linear-gradient(#020704 0 2px,#06140A 2px 4px),radial-gradient(#39FF7A55,transparent 70%)"]];
 function renderThemes() {
   $("themes").innerHTML = THEMES.map(([id, n, d, sw]) => '<button type="button" class="theme' + (S.theme === id ? " on" : "") + '" data-t="' + id + '"><i style="background:' + sw + '"></i><span><b>' + n + (S.theme === id ? "  ●" : "") + "</b><small>" + d + "</small></span></button>").join("");
   document.querySelectorAll(".theme").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.t)));

@@ -27,3 +27,9 @@ Live: https://pxaxf.github.io/signal-layer/
 
 ## 1.0.27
 - Foldables and wide screens: two panes (radar left, list / settings / details right) with a gap at the fold; folding, unfolding and theme changes keep the chat.
+
+## 1.0.28
+- Background: OFF / LIGHT (Bluetooth only, no permanent notification) / FULL (all methods, silent notification required by Android).
+- Smoother radar (heading smoothed per frame, fewer allocations); filter animations work from the first tap after a theme change.
+- SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
+- PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
