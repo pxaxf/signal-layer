@@ -237,7 +237,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.33 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.34 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -332,11 +332,11 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.32)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.33)</a>. Android asks once to allow installing apps from your browser.</p>
         <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <div class="sec">// IS IT GENUINE?</div>
         <p class="note">Only install Signal Layer from this website or from the app itself (SEND UPDATE). The app only shares and installs copies signed with K Vibecoded's certificate; a fake or tampered file is refused. To check a downloaded file yourself:</p>
-        <p class="note" style="word-break:break-all">Version 1.0.32 file SHA-256:<br><b>36ee0d72f6022d33e7c75bf2110a6eb915da23e3b3ee563cb6bc82ad42fe0f15</b></p>
+        <p class="note" style="word-break:break-all">Version 1.0.33 file SHA-256:<br><b>331357f8761a351acffc76cdd8425d6530a8b15bdbb861d65d96865b2fee924a</b></p>
         <p class="note" style="word-break:break-all">Signing certificate (CN=K Vibecoded) SHA-256:<br><b>0B:C5:43:E1:9F:1C:0A:08:97:62:FF:D4:0F:76:C5:A4:1F:DB:E8:62:BC:A5:91:5C:97:9A:16:21:1E:4F:F8:44</b></p>
         <p class="note">In the app: SETTINGS › APP shows "✓ OFFICIAL BUILD" when it is genuine.</p>
         <p><button class="chip" type="button" id="aboutInstall" style="width:100%;height:44px">HOW TO INSTALL + UPDATE THE APP</button></p>
@@ -527,15 +527,13 @@ async function sendSound(text) {
   const nSym = frame.length * 2, one = START + nSym * SYM;
   const REPS = 3, buf = ctx.createBuffer(1, one * REPS + GAP * (REPS - 1), sr), pcm = buf.getChannelData(0);
   const write = (off, len, f) => { const ramp = Math.round(sr * 0.004), w = 2 * Math.PI * f / sr;
-    for (let i = 0; i < len; i++) { let e = 1; if (i < ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * i / ramp); else if (i > len - ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * (len - i) / ramp); pcm[off + i] = Math.sin(w * i) * e * 0.98; } };
+    for (let i = 0; i < len; i++) { let e = 1; if (i < ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * i / ramp); else if (i > len - ramp) e = 0.5 - 0.5 * Math.cos(Math.PI * (len - i) / ramp); pcm[off + i] = Math.sin(w * i) * e * 0.75; } };
   for (let rep = 0; rep < REPS; rep++) {
     const off = rep * (one + GAP);
     write(off, START, START_F);
     for (let k = 0; k < nSym; k++) { const b = frame[k >> 1]; write(off + START + k * SYM, SYM, tone(k % 2 === 0 ? (b >> 4) & 15 : b & 15)); }
   }
-  // Straight to the output at full scale (no extra gain stage that could clip or be turned down).
   const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
-  if (!S.volTip) { S.volTip = true; addMsg({ sys: true, text: "sent at full strength · the media volume of this device sets the range: turn it all the way up" }); }
   const ms = buf.duration * 1000;
   muteUntil = performance.now() + ms + 300;
   sendingUntil = performance.now() + ms;

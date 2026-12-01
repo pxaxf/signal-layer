@@ -34,6 +34,10 @@ Live: https://pxaxf.github.io/signal-layer/
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
 
+## 1.0.33 (app) · Web 1.0.34
+- Faster, steadier Bluetooth LE scanning: every packet reported (aggressive matching, no batching), BLE signal strength filtered with a 1.5 s median plus time smoothing, more direction averaging, map distance points every 1 m or 3 s (48 kept per device), scan restarts itself if packets stop.
+- Removed the full-volume sending: the app no longer changes the media volume, tones are back at their normal level (app and website).
+
 ## 1.0.32 (app) · Web 1.0.33
 - Side chat OPEN WORLD · ENTRANCE: touch the frame of the chat box (left/right edge or its header) or swipe sideways to switch between the public chat and a live terminal.
 - The terminal prints everything that comes in: received and sent messages, system posts, send results per method, signals appearing (+) and lost (-), scan totals, GPS fixes, compass turns, start-up checks, sound reception (start tone, decoded frames, broken frames). Memory only, wiped with the chat.
