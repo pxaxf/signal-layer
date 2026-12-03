@@ -34,6 +34,11 @@ Live: https://pxaxf.github.io/signal-layer/
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
 
+## 1.0.36 (app) · Web 1.0.38
+- App and website call each other: the app has CALL › CODE CALL (APP + WEBSITE), the same 5-letter code call as the website (page shipped inside the app, run in a WebView; voice end-to-end encrypted). Website start → app joins and app start → website joins both work.
+- Announced codes work both ways: "📞 CALL XXXXX" heard in the chat (app or website) offers a JOIN.
+- Website call links open the app on Android (OPEN IN THE SIGNAL LAYER APP, signallayer://join/CODE).
+
 ## 1.0.35 (app) · Web 1.0.37
 - App: call screen text no longer overflows on narrow screens (wrapping status, two-line footer, labels shrink to fit).
 - Website calls with a 5-letter code: START A CALL shows a code (send the link or announce it nearby by ultrasound), the other side types it or taps the link. The free PeerJS server only introduces the two browsers (sees the code and IP addresses); voice is end-to-end encrypted, with PeerJS's free relay when networks block a direct path. The serverless QR/link swap stays under NO SERVER. Includes PeerJS (MIT).

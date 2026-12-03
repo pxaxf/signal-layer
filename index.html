@@ -258,7 +258,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.37 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.38 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -354,11 +354,11 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.35)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.36)</a>. Android asks once to allow installing apps from your browser.</p>
         <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <div class="sec">// IS IT GENUINE?</div>
         <p class="note">Only install Signal Layer from this website or from the app itself (SEND UPDATE). The app only shares and installs copies signed with K Vibecoded's certificate; a fake or tampered file is refused. To check a downloaded file yourself:</p>
-        <p class="note" style="word-break:break-all">Version 1.0.35 file SHA-256:<br><b>f67433efd07756c4ccd1dc9b9fcc096a645be6be6fc4f353f2563b010da5aecf</b></p>
+        <p class="note" style="word-break:break-all">Version 1.0.36 file SHA-256:<br><b>8e1015fc9d6142032f17da6c51ef88c135efac3475ecd490a301c5bb0aeaf4c2</b></p>
         <p class="note" style="word-break:break-all">Signing certificate (CN=K Vibecoded) SHA-256:<br><b>0B:C5:43:E1:9F:1C:0A:08:97:62:FF:D4:0F:76:C5:A4:1F:DB:E8:62:BC:A5:91:5C:97:9A:16:21:1E:4F:F8:44</b></p>
         <p class="note">In the app: SETTINGS › APP shows "✓ OFFICIAL BUILD" when it is genuine.</p>
         <p><button class="chip" type="button" id="aboutInstall" style="width:100%;height:44px">HOW TO INSTALL + UPDATE THE APP</button></p>
@@ -3792,7 +3792,7 @@ function renderCall() {
   $("callStep").textContent = stepT[st] || "VOICE CALL";
   $("callT").textContent = st === "live" ? "IN CALL" : "CALL";
   if (st === "idle") {
-    b.push("<p>Voice call with one other phone or computer, anywhere with internet. Start one and tell them the code, or type the code you got.</p>");
+    b.push("<p>Voice call with one other phone or computer, anywhere with internet. Works with the Signal Layer app too (app: CALL › CODE CALL). Start one and tell them the code, or type the code you got.</p>");
     if (CALL.heard) b.push('<button class="btn go" type="button" data-c="joinHeard">JOIN CALL ' + esc(CALL.heard) + " (HEARD NEARBY)</button>");
     b.push('<button class="btn go" type="button" data-c="host">START A CALL</button>');
     b.push('<div class="hd">GOT A CODE?</div><input class="code" id="codeIn" maxlength="6" placeholder="•••••" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Call code">');
@@ -3881,7 +3881,8 @@ function checkCallLink() {
   if (j) {
     history.replaceState(null, "", location.href.replace(/#.*$/, ""));
     openCall(); $("callStep").textContent = "INCOMING CALL"; $("callT").textContent = "SOMEONE IS CALLING";
-    $("callBody").innerHTML = '<p>Join the Signal Layer voice call <b>' + esc(cleanCode(j[1])) + '</b>? It uses your microphone; the voice is end-to-end encrypted.</p><button class="btn go" type="button" id="joinNow">JOIN THE CALL</button><button class="chip" type="button" id="joinNo">NOT NOW</button>';
+    $("callBody").innerHTML = '<p>Join the Signal Layer voice call <b>' + esc(cleanCode(j[1])) + '</b>? It uses your microphone; the voice is end-to-end encrypted.</p><button class="btn go" type="button" id="joinNow">JOIN THE CALL</button>' + (isAndroid ? '<button class="chip" type="button" id="joinApp">OPEN IN THE SIGNAL LAYER APP</button>' : "") + '<button class="chip" type="button" id="joinNo">NOT NOW</button>';
+    if ($("joinApp")) $("joinApp").addEventListener("click", () => { location.href = "intent://join/" + cleanCode(j[1]) + "#Intent;scheme=signallayer;package=ch.kvc.signallayer;S.browser_fallback_url=" + encodeURIComponent(location.href.replace(/[#?].*$/, "") + "#join=" + cleanCode(j[1])) + ";end"; });
     $("joinNow").addEventListener("click", () => { wakeAudio(); joinCode(j[1]); });
     $("joinNo").addEventListener("click", () => $("callS").classList.remove("on"));
     return;
