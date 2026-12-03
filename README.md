@@ -34,6 +34,11 @@ Live: https://pxaxf.github.io/signal-layer/
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
 
+## 1.0.38 (app) · Web 1.0.40
+- Languages: Auto, English, Deutsch, Français, Italiano, Español, Português, Nederlands, Polski, Türkçe, Русский, 日本語, 中文. Built-in dictionary (same file for app and website, no translation service). App: SETTINGS › LOOK › LANGUAGE (Auto follows the phone). Website: SETTINGS › LOOK and the first step of the setup guide (Auto follows the browser). Chat messages are never translated; long help texts may stay in English.
+- Layouts adapt to longer words: tab bars, settings tabs and buttons shrink their text to fit.
+- Calls, clearer: the app's CALL screen offers two choices (NEARBY · BLUETOOTH, no network / INTERNET · CODE, voice + video). Code fields accept pasted links and only enable JOIN with a full code. Waiting screen has COPY CODE and a waiting hint. After a call: a CALL ENDED screen with the duration, CALL AGAIN and BACK TO CALLS. The website CALL button shows the running call time.
+
 ## 1.0.37 (app) · Web 1.0.39
 - Video calls on the website and in the app's code call: VIDEO CALL / JOIN WITH VIDEO, camera on/off and flip (front/back) during the call, your own picture small in the corner. Every call carries a video track from the start (a "CAMERA OFF" card), so the camera can switch at any time without reconnecting. Works app ↔ website, website ↔ website (code and no-server QR mode), app ↔ app. End-to-end encrypted. App asks for the camera only when you turn it on.
 - Bluetooth LE calls stay voice-only (Bluetooth LE is too slow for video).
