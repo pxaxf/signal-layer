@@ -34,6 +34,10 @@ Live: https://pxaxf.github.io/signal-layer/
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
 
+## 1.0.35 (app) · Web 1.0.37
+- App: call screen text no longer overflows on narrow screens (wrapping status, two-line footer, labels shrink to fit).
+- Website calls with a 5-letter code: START A CALL shows a code (send the link or announce it nearby by ultrasound), the other side types it or taps the link. The free PeerJS server only introduces the two browsers (sees the code and IP addresses); voice is end-to-end encrypted, with PeerJS's free relay when networks block a direct path. The serverless QR/link swap stays under NO SERVER. Includes PeerJS (MIT).
+
 ## Web 1.0.36
 - Voice calls in the browser: CALL next to PUBLIC. Direct WebRTC call between two browsers, connected without a server by swapping a code once (QR code scanned with the camera, or a link sent through any messenger; answer links opened on the same device reach the waiting tab by themselves). End-to-end encrypted (DTLS-SRTP), echo cancelling, mute, level meters. Optional STUN helper for calls across networks; off = same Wi-Fi only. Includes qrcode-generator (MIT, Kazuhiko Arase).
 
