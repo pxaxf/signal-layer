@@ -34,6 +34,10 @@ Live: https://pxaxf.github.io/signal-layer/
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
 
+## 1.0.37 (app) · Web 1.0.39
+- Video calls on the website and in the app's code call: VIDEO CALL / JOIN WITH VIDEO, camera on/off and flip (front/back) during the call, your own picture small in the corner. Every call carries a video track from the start (a "CAMERA OFF" card), so the camera can switch at any time without reconnecting. Works app ↔ website, website ↔ website (code and no-server QR mode), app ↔ app. End-to-end encrypted. App asks for the camera only when you turn it on.
+- Bluetooth LE calls stay voice-only (Bluetooth LE is too slow for video).
+
 ## 1.0.36 (app) · Web 1.0.38
 - App and website call each other: the app has CALL › CODE CALL (APP + WEBSITE), the same 5-letter code call as the website (page shipped inside the app, run in a WebView; voice end-to-end encrypted). Website start → app joins and app start → website joins both work.
 - Announced codes work both ways: "📞 CALL XXXXX" heard in the chat (app or website) offers a JOIN.

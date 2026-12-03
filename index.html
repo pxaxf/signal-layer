@@ -66,9 +66,16 @@ body[data-theme=frontline] header,body[data-theme=sync] header,body[data-theme=p
 #callS textarea{width:100%;min-height:64px;font:11px/1.35 ui-monospace,Menlo,monospace;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:var(--r);padding:8px;resize:vertical}
 #callS .qr{align-self:center;background:#fff;padding:10px;border-radius:6px;line-height:0}
 #callS .qr svg{width:min(70vw,300px);height:auto;display:block}
-#callS video{width:100%;max-height:40vh;object-fit:cover;border:1px solid var(--line);border-radius:var(--r);background:#000}
+#callS #callVid{width:100%;max-height:40vh;object-fit:cover;border:1px solid var(--line);border-radius:var(--r);background:#000}
 #callS .lv{height:8px;border:1px solid var(--line);border-radius:2px;overflow:hidden}#callS .lv i{display:block;height:100%;width:0;background:var(--cell);transition:width .08s}
 #callS .who{display:grid;grid-template-columns:5em 1fr;gap:6px 10px;align-items:center;font-weight:700;font-size:12px}
+#callS .vwrap{position:relative;width:100%;aspect-ratio:3/4;max-height:56vh;background:#000;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;flex-shrink:0}
+@media (min-aspect-ratio:1/1){#callS .vwrap{aspect-ratio:4/3}}
+#callS #vR{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#callS #vL{position:absolute;right:8px;bottom:8px;width:28%;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--cell);border-radius:4px;background:#111}
+#callS #vL.mirror{transform:scaleX(-1)}
+#callS #vTag{position:absolute;left:8px;top:8px;font:700 10px/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--cell);background:rgba(0,0,0,.55);padding:4px 6px;border-radius:3px}
+#callS .card.vid{max-width:720px}
 #callB{font:700 10px/1 var(--font);letter-spacing:.08em;padding:0 10px;height:42px;border:1.2px solid var(--cell);color:var(--cell);background:transparent;border-radius:var(--r);cursor:pointer;flex:none}
 #callB.live{background:var(--cell);color:#06140D}
 .gtop{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.12em;color:var(--gray);font-weight:700}
@@ -258,7 +265,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.38 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.39 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -354,11 +361,11 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.36)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.37)</a>. Android asks once to allow installing apps from your browser.</p>
         <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <div class="sec">// IS IT GENUINE?</div>
         <p class="note">Only install Signal Layer from this website or from the app itself (SEND UPDATE). The app only shares and installs copies signed with K Vibecoded's certificate; a fake or tampered file is refused. To check a downloaded file yourself:</p>
-        <p class="note" style="word-break:break-all">Version 1.0.36 file SHA-256:<br><b>8e1015fc9d6142032f17da6c51ef88c135efac3475ecd490a301c5bb0aeaf4c2</b></p>
+        <p class="note" style="word-break:break-all">Version 1.0.37 file SHA-256:<br><b>f380d0472387884daabfb0478d726c599431905d44d43b23dd86bf77de0b5bf2</b></p>
         <p class="note" style="word-break:break-all">Signing certificate (CN=K Vibecoded) SHA-256:<br><b>0B:C5:43:E1:9F:1C:0A:08:97:62:FF:D4:0F:76:C5:A4:1F:DB:E8:62:BC:A5:91:5C:97:9A:16:21:1E:4F:F8:44</b></p>
         <p class="note">In the app: SETTINGS › APP shows "✓ OFFICIAL BUILD" when it is genuine.</p>
         <p><button class="chip" type="button" id="aboutInstall" style="width:100%;height:44px">HOW TO INSTALL + UPDATE THE APP</button></p>
@@ -380,6 +387,7 @@ a{color:var(--acc)}
   <div class="card">
     <div class="gtop"><span id="callStep">VOICE CALL</span><button class="chip" id="callX" type="button">CLOSE ✕</button></div>
     <h2 id="callT">CALL</h2>
+    <div class="vwrap" id="vwrap" hidden><video id="vR" autoplay playsinline></video><video id="vL" autoplay playsinline muted hidden></video><span id="vTag">CAMERA OFF</span></div>
     <div id="callBody" style="display:flex;flex-direction:column;gap:9px"></div>
     <audio id="callAudio" autoplay playsinline></audio>
   </div>
@@ -3600,9 +3608,74 @@ $("accAll").addEventListener("click", allowAll);
 // Same Wi-Fi works without internet; across networks a public STUN helper finds the route.
 const CALL = { pc: null, stream: null, role: "", state: "idle", start: 0, muted: false, scan: null, an: null, rAn: null, code: "", useStun: store.get("callStun", true) };
 const bc = "BroadcastChannel" in window ? new BroadcastChannel("signal-layer-call") : null;
+
+// ---- VIDEO: every call carries one video track from the start (a small "CAMERA OFF" card until the camera
+// is switched on), so the camera can go on, off or flip at any time without reconnecting.
+function placeholderTrack() {
+  const c = document.createElement("canvas"); c.width = 240; c.height = 320;
+  const g = c.getContext("2d");
+  const draw = () => { g.fillStyle = "#0A0810"; g.fillRect(0, 0, 240, 320); g.strokeStyle = "#3A3350"; g.strokeRect(20, 20, 200, 280); g.fillStyle = "#8E86A8"; g.font = "bold 15px monospace"; g.textAlign = "center"; g.fillText("CAMERA OFF", 120, 165); };
+  draw();
+  const t = c.captureStream(2).getVideoTracks()[0];
+  CALL.phTimer = setInterval(draw, 500);
+  CALL.phTrack = t;
+  return t;
+}
+async function addVideo(stream) {
+  stream.addTrack(placeholderTrack());
+  if (CALL.wantVideo) { try { await camOn(stream); } catch (e) { CALL.err = "Camera not available: " + (e.name === "NotAllowedError" ? "allow the camera, or continue without video." : e.message || e.name); } }
+}
+function callPc() { return CALL.mode === "code" ? CALL.mc && CALL.mc.peerConnection : CALL.pc; }
+function videoSender() { const pc = callPc(); return pc ? pc.getSenders().find((x) => x.track && x.track.kind === "video") || pc.getSenders().find((x) => !x.track) : null; }
+async function camOn(stream) {
+  const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: CALL.facing || "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } });
+  const t = st.getVideoTracks()[0];
+  const old = CALL.camTrack;
+  CALL.camTrack = t;
+  const snd = videoSender();
+  if (snd) await snd.replaceTrack(t);
+  else if (stream) { const ph = stream.getVideoTracks()[0]; if (ph) stream.removeTrack(ph); stream.addTrack(t); }
+  if (old) old.stop();
+  CALL.camOn = true;
+  tlog("ok", "CALL", "camera on (" + (CALL.facing === "environment" ? "back" : "front") + ")");
+  showVideo();
+}
+async function camOff() {
+  const snd = videoSender();
+  if (snd && CALL.phTrack) await snd.replaceTrack(CALL.phTrack);
+  if (CALL.camTrack) CALL.camTrack.stop();
+  CALL.camTrack = null; CALL.camOn = false;
+  tlog("stat", "CALL", "camera off");
+  showVideo();
+}
+async function camFlip() { CALL.facing = CALL.facing === "environment" ? "user" : "environment"; if (CALL.camOn) { try { await camOn(); } catch (e) { CALL.err = "Could not switch camera."; renderCall(); } } }
+function gotRemote(rs, track) {
+  if (track) { CALL.remote = CALL.remote || new MediaStream(); if (!CALL.remote.getTracks().includes(track)) CALL.remote.addTrack(track); }
+  else CALL.remote = rs;
+  const v = $("vR"); if (v.srcObject !== CALL.remote) { v.srcObject = CALL.remote; v.play().catch(() => {}); }
+  if (!CALL.rAn && CALL.remote.getAudioTracks().length) meter(new MediaStream(CALL.remote.getAudioTracks()), "rAn");
+}
+function showVideo() {
+  const live = CALL.state === "live" || CALL.state === "connecting" || CALL.state === "waiting";
+  $("vwrap").hidden = !(CALL.state === "live" || CALL.camOn);
+  $("callS").querySelector(".card").classList.toggle("vid", !$("vwrap").hidden);
+  const l = $("vL");
+  l.hidden = !CALL.camOn;
+  if (CALL.camOn && CALL.camTrack) { if (!l.srcObject || l.srcObject.getVideoTracks()[0] !== CALL.camTrack) l.srcObject = new MediaStream([CALL.camTrack]); l.classList.toggle("mirror", CALL.facing !== "environment"); l.play().catch(() => {}); }
+  $("vTag").textContent = CALL.state === "live" ? (CALL.camOn ? "VIDEO" : "VOICE · CAMERA OFF") : "PREVIEW";
+  void live;
+}
+// Smaller codes for the no-server swap: audio keeps Opus only, video keeps VP8 only.
+function slimSdp(sdp) {
+  const L = sdp.split(/\r?\n/).filter(Boolean);
+  const vp8 = (L.find((l) => /^a=rtpmap:\d+ VP8\/90000/.test(l)) || "").match(/^a=rtpmap:(\d+)/);
+  const keep = new Set(["111"]); if (vp8) keep.add(vp8[1]);
+  return L.map((l) => (/^m=video /.test(l) && vp8 ? l.replace(/^(m=video \d+ \S+) .*$/, "$1 " + vp8[1]) : l))
+    .filter((l) => { const m = l.match(/^a=(rtpmap|fmtp|rtcp-fb):(\d+|\*)/); if (m) return m[2] !== "*" && keep.has(m[2]) && !(m[1] === "rtcp-fb" && !/nack|pli|ccm fir/.test(l)); return !/^a=(extmap|ssrc|msid|ice-options|extmap-allow-mixed|rtcp-rsize)/.test(l); });
+}
 async function packCode(kind, desc) {
   // Keep only what the other side needs, then compress: QR codes stay small enough to scan.
-  const keep = desc.sdp.split(/\r?\n/).filter((l) => l && !/^a=(extmap|rtcp-fb|fmtp:(?!111)|rtpmap:(?!111)|ssrc|msid|ice-options|extmap-allow-mixed|rtcp-rsize)/.test(l));
+  const keep = slimSdp(desc.sdp);
   let txt = JSON.stringify({ k: kind, s: keep.join("\n") });
   let bytes = new TextEncoder().encode(txt);
   if ("CompressionStream" in window) {
@@ -3633,9 +3706,12 @@ function qrSvg(text) {
 function callLink(code) { return location.href.replace(/[#?].*$/, "") + "#call=" + code; }
 async function newPc() {
   const pc = new RTCPeerConnection({ iceServers: CALL.useStun ? [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }] : [] });
+  CALL.mode = "qr";
   CALL.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  await addVideo(CALL.stream);
   CALL.stream.getTracks().forEach((t) => pc.addTrack(t, CALL.stream));
-  pc.ontrack = (e) => { const a = $("callAudio"); a.srcObject = e.streams[0]; a.play().catch(() => {}); meter(e.streams[0], "rAn"); };
+  CALL.pc = pc;
+  pc.ontrack = (e) => gotRemote(null, e.track);
   pc.onconnectionstatechange = () => {
     const st = pc.connectionState;
     if (st === "connected") { CALL.state = "live"; CALL.start = Date.now(); tlog("ok", "CALL", "connected · direct, end-to-end encrypted"); addMsg({ sys: true, text: "voice call connected" }); }
@@ -3648,6 +3724,7 @@ async function newPc() {
   return pc;
 }
 function meter(stream, key) {
+  if (stream && stream.getAudioTracks && !stream.getAudioTracks().length) return;
   try { const ctx = audio(); const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an); CALL[key] = an; } catch (e) {}
 }
 function levelOf(an) { if (!an) return 0; const b = new Uint8Array(an.fftSize); an.getByteTimeDomainData(b); let s = 0; for (const v of b) s += (v - 128) * (v - 128); return Math.min(1, Math.sqrt(s / b.length) / 40); }
@@ -3699,12 +3776,13 @@ function newCallCode() { const r = crypto.getRandomValues(new Uint8Array(5)); re
 function cleanCode(v) { return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5); }
 async function codeMic() {
   CALL.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  await addVideo(CALL.stream);
   meter(CALL.stream, "an");
 }
 function wireMedia(call) {
   CALL.mc = call;
   call.on("stream", (rs) => {
-    const a = $("callAudio"); a.srcObject = rs; a.play().catch(() => {}); meter(rs, "rAn");
+    gotRemote(rs);
     if (CALL.state !== "live") { CALL.state = "live"; CALL.start = Date.now(); tlog("ok", "CALL", "connected · code " + CALL.room); addMsg({ sys: true, text: "voice call connected" }); renderCall(); updateCallBtn(); }
   });
   call.on("close", () => { if (CALL.state === "live") { tlog("stat", "CALL", "the other side hung up"); addMsg({ sys: true, text: "voice call ended" }); } hangUp(true); });
@@ -3761,6 +3839,10 @@ function hangUp(silent) {
   if (CALL.state === "live" && !silent) { tlog("stat", "CALL", "you hung up"); addMsg({ sys: true, text: "voice call ended" }); }
   Object.assign(CALL, { pc: null, stream: null, role: "", state: "idle", code: "", err: "", an: null, rAn: null, muted: false });
   $("callAudio").srcObject = null;
+  if (CALL.camTrack) CALL.camTrack.stop();
+  if (CALL.phTimer) clearInterval(CALL.phTimer);
+  Object.assign(CALL, { camTrack: null, camOn: false, phTrack: null, phTimer: 0, remote: null, wantVideo: false });
+  $("vR").srcObject = null; $("vL").srcObject = null;
   renderCall(); updateCallBtn();
 }
 async function startScan(then) {
@@ -3792,11 +3874,11 @@ function renderCall() {
   $("callStep").textContent = stepT[st] || "VOICE CALL";
   $("callT").textContent = st === "live" ? "IN CALL" : "CALL";
   if (st === "idle") {
-    b.push("<p>Voice call with one other phone or computer, anywhere with internet. Works with the Signal Layer app too (app: CALL › CODE CALL). Start one and tell them the code, or type the code you got.</p>");
+    b.push("<p>Voice or video call with one other phone or computer, anywhere with internet. Works with the Signal Layer app too (app: CALL › CODE CALL); video works both ways too. Start one and tell them the code, or type the code you got.</p>");
     if (CALL.heard) b.push('<button class="btn go" type="button" data-c="joinHeard">JOIN CALL ' + esc(CALL.heard) + " (HEARD NEARBY)</button>");
-    b.push('<button class="btn go" type="button" data-c="host">START A CALL</button>');
+    b.push('<div class="crow"><button class="btn go" type="button" data-c="host">VOICE CALL</button><button class="btn go" type="button" data-c="hostV">VIDEO CALL</button></div>');
     b.push('<div class="hd">GOT A CODE?</div><input class="code" id="codeIn" maxlength="6" placeholder="•••••" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Call code">');
-    b.push('<button class="btn" type="button" data-c="joinCode">JOIN</button>');
+    b.push('<div class="crow"><button class="btn" type="button" data-c="joinCode">JOIN</button><button class="btn" type="button" data-c="joinCodeV">JOIN WITH VIDEO</button></div>');
     b.push('<p class="sm">A free helper server (PeerJS) introduces the two devices: it sees the code and your IP address, never the voice. The voice is end-to-end encrypted.</p>');
     b.push('<details><summary>NO SERVER (QR CODE / LINK SWAP)</summary><div>');
     b.push('<p class="sm">Nothing in between: the two devices swap a code twice (QR or link). Works best on the same Wi-Fi.</p>');
@@ -3830,6 +3912,7 @@ function renderCall() {
   } else if (st === "live") {
     b.push('<div class="who"><span>YOU' + (CALL.muted ? " · MUTED" : "") + '</span><div class="lv"><i id="lvMe"></i></div><span>OTHER</span><div class="lv"><i id="lvThem"></i></div></div>');
     b.push('<p class="sm" id="callTime">0:00 · end-to-end encrypted</p>');
+    b.push('<div class="crow"><button class="chip" type="button" data-c="cam">' + (CALL.camOn ? "CAMERA OFF" : "CAMERA ON") + '</button><button class="chip" type="button" data-c="flip"' + (CALL.camOn ? "" : " disabled") + ">FLIP CAMERA</button></div>");
     b.push('<div class="crow"><button class="chip" type="button" data-c="mute">' + (CALL.muted ? "UNMUTE" : "MUTE") + '</button><button class="btn" style="background:#FF4D8D;border-color:#FF4D8D" type="button" data-c="hang">HANG UP</button></div>');
   } else {
     b.push("<p>" + esc(CALL.err || "The call could not connect. On different networks, turn the internet helper on; or join the same Wi-Fi.") + "</p>");
@@ -3843,6 +3926,7 @@ function renderCall() {
   $("callBody").innerHTML = b.join("");
   if (keepVid) { const nv = $("callVid"); nv.replaceWith(keepVid); }
   $("callBody").querySelectorAll("[data-c]").forEach((x) => x.addEventListener("click", () => callAct(x.dataset.c)));
+  showVideo();
   const ci = $("codeIn"); if (ci) ci.addEventListener("keydown", (e) => { if (e.key === "Enter") callAct("joinCode"); });
   const cs = $("callStun"); if (cs) cs.addEventListener("change", () => { CALL.useStun = cs.checked; store.set("callStun", cs.checked); });
 }
@@ -3850,8 +3934,10 @@ function callAct(a) {
   wakeAudio();
   CALL.err = "";
   if (a === "start") startCaller();
-  else if (a === "host") hostCode();
-  else if (a === "joinCode") joinCode($("codeIn").value);
+  else if (a === "host" || a === "hostV") { CALL.wantVideo = a === "hostV"; hostCode(); }
+  else if (a === "joinCode" || a === "joinCodeV") { CALL.wantVideo = a === "joinCodeV"; joinCode($("codeIn").value); }
+  else if (a === "cam") { (CALL.camOn ? camOff() : camOn()).catch((e) => { CALL.err = "Camera not available: " + (e.name === "NotAllowedError" ? "allow the camera for this site." : e.message || e.name); }).then(renderCall); }
+  else if (a === "flip") camFlip().then(renderCall);
   else if (a === "joinHeard") { const c = CALL.heard; CALL.heard = ""; joinCode(c); }
   else if (a === "shareRoom") shareRoom();
   else if (a === "tellNearby") { sendSound("📞 CALL " + CALL.room); CALL.err = "Sent by ultrasound: phones with Signal Layer open nearby get a JOIN button."; renderCall(); }
@@ -3881,9 +3967,10 @@ function checkCallLink() {
   if (j) {
     history.replaceState(null, "", location.href.replace(/#.*$/, ""));
     openCall(); $("callStep").textContent = "INCOMING CALL"; $("callT").textContent = "SOMEONE IS CALLING";
-    $("callBody").innerHTML = '<p>Join the Signal Layer voice call <b>' + esc(cleanCode(j[1])) + '</b>? It uses your microphone; the voice is end-to-end encrypted.</p><button class="btn go" type="button" id="joinNow">JOIN THE CALL</button>' + (isAndroid ? '<button class="chip" type="button" id="joinApp">OPEN IN THE SIGNAL LAYER APP</button>' : "") + '<button class="chip" type="button" id="joinNo">NOT NOW</button>';
+    $("callBody").innerHTML = '<p>Join the Signal Layer voice call <b>' + esc(cleanCode(j[1])) + '</b>? It uses your microphone; the voice is end-to-end encrypted.</p><button class="btn go" type="button" id="joinNow">JOIN THE CALL</button><button class="btn" type="button" id="joinNowV">JOIN WITH VIDEO</button>' + (isAndroid ? '<button class="chip" type="button" id="joinApp">OPEN IN THE SIGNAL LAYER APP</button>' : "") + '<button class="chip" type="button" id="joinNo">NOT NOW</button>';
     if ($("joinApp")) $("joinApp").addEventListener("click", () => { location.href = "intent://join/" + cleanCode(j[1]) + "#Intent;scheme=signallayer;package=ch.kvc.signallayer;S.browser_fallback_url=" + encodeURIComponent(location.href.replace(/[#?].*$/, "") + "#join=" + cleanCode(j[1])) + ";end"; });
-    $("joinNow").addEventListener("click", () => { wakeAudio(); joinCode(j[1]); });
+    $("joinNow").addEventListener("click", () => { wakeAudio(); CALL.wantVideo = false; joinCode(j[1]); });
+    $("joinNowV").addEventListener("click", () => { wakeAudio(); CALL.wantVideo = true; joinCode(j[1]); });
     $("joinNo").addEventListener("click", () => $("callS").classList.remove("on"));
     return;
   }
