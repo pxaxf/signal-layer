@@ -237,7 +237,7 @@ a{color:var(--acc)}
   <header>
     <div class="top">
       <h1 id="title">SIGNAL LAYER</h1>
-      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.34 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
+      <div class="meta"><span id="clock">--:--:--</span><br>WEB 1.0.35 · K VIBECODED<br><a id="getApp" href="SignalLayer.apk" download>GET ANDROID APP</a></div>
     </div>
     <div class="chips">
       <button class="chip" id="cCompass" type="button">COMPASS ?</button>
@@ -292,7 +292,7 @@ a{color:var(--acc)}
         <p class="note">Got a Signal Layer SMS? Paste it here to read it (private ones need the same key):</p>
         <textarea class="field" id="pasteIn" rows="3" placeholder="paste the whole SMS (it contains SLP1:…)" aria-label="Paste a Signal Layer SMS"></textarea>
         <button class="chip" type="button" id="pasteRead">READ IT</button>
-        <p class="note">Bluetooth, Wi-Fi Aware, Wi-Fi Direct and flashlight need the Android app: browsers are not allowed to send or receive those. Turn the volume up for ultrasound; small kids and pets may hear a faint whine.</p>
+        <p class="note">Voice calls over Bluetooth LE, Bluetooth, Wi-Fi Aware, Wi-Fi Direct and flashlight need the Android app: browsers are not allowed to send or receive those. Turn the volume up for ultrasound; small kids and pets may hear a faint whine.</p>
       </div>
     </section>
     <section class="view sv" id="v-theme" aria-label="Themes">
@@ -332,11 +332,11 @@ a{color:var(--acc)}
         <div class="sec">// MAP</div>
         <p class="note">MAP ▸ on the radar shows you (GPS) and where signals probably are, north up: GRID, HEAT and TRAIL (your path). STREET and SATELLITE load map tiles from OpenStreetMap or EOX only when you pick them; the map providers then see the area you are looking at.</p>
         <div class="sec">// ANDROID APP</div>
-        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.33)</a>. Android asks once to allow installing apps from your browser.</p>
+        <p class="note">The full app scans Wi-Fi, Bluetooth, cells and satellites: <a href="SignalLayer.apk" download>download Signal Layer for Android (1.0.34)</a>. Android asks once to allow installing apps from your browser.</p>
         <p><a id="getApp2" class="btn" style="display:block;text-align:center;line-height:46px;text-decoration:none;background:#FFD23F;color:#15120A;border:none" href="SignalLayer.apk" download>GET THE ANDROID APP</a></p>
         <div class="sec">// IS IT GENUINE?</div>
         <p class="note">Only install Signal Layer from this website or from the app itself (SEND UPDATE). The app only shares and installs copies signed with K Vibecoded's certificate; a fake or tampered file is refused. To check a downloaded file yourself:</p>
-        <p class="note" style="word-break:break-all">Version 1.0.33 file SHA-256:<br><b>331357f8761a351acffc76cdd8425d6530a8b15bdbb861d65d96865b2fee924a</b></p>
+        <p class="note" style="word-break:break-all">Version 1.0.34 file SHA-256:<br><b>e68cca75f1fb2277bf272833eb93fe83255d86c5346b3efb990874f0c047abe5</b></p>
         <p class="note" style="word-break:break-all">Signing certificate (CN=K Vibecoded) SHA-256:<br><b>0B:C5:43:E1:9F:1C:0A:08:97:62:FF:D4:0F:76:C5:A4:1F:DB:E8:62:BC:A5:91:5C:97:9A:16:21:1E:4F:F8:44</b></p>
         <p class="note">In the app: SETTINGS › APP shows "✓ OFFICIAL BUILD" when it is genuine.</p>
         <p><button class="chip" type="button" id="aboutInstall" style="width:100%;height:44px">HOW TO INSTALL + UPDATE THE APP</button></p>
@@ -1151,7 +1151,7 @@ function renderGuide() {
   if (k === "welcome") {
     b.push("<p>Signal Layer shows the radio around you on a radar and map, finds where signals come from as you turn, and lets you chat with nearby phones without internet.</p>");
     b.push('<div class="hd">IN THIS BROWSER</div><ul><li>Compass, map with your GPS position and path</li><li>Ultrasound chat (speaker + microphone), public or encrypted</li><li>SMS messages for any distance</li><li>DEMO shows example signals: browsers cannot scan Wi-Fi, Bluetooth, cells or satellites</li></ul>');
-    b.push('<div class="hd">IN THE ANDROID APP</div><ul><li>Real Wi-Fi, Bluetooth, cell and satellite scanning</li><li>Bluetooth, Wi-Fi, flashlight, LoRa chat, relays, background notifications</li></ul>');
+    b.push('<div class="hd">IN THE ANDROID APP</div><ul><li>Real Wi-Fi, Bluetooth, cell and satellite scanning</li><li>Bluetooth, Wi-Fi, flashlight, LoRa chat, relays, background notifications</li><li>Voice calls over Bluetooth LE, up to 5 people, no network</li></ul>');
     b.push('<p class="sm">This takes about a minute. Nothing is recorded or sent to a server; everything stays in this tab.</p>');
   } else if (k === "gps") {
     b.push("<p>Your position for the map and your walked path. It stays in this tab and is gone when you close it.</p>");

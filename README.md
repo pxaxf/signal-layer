@@ -34,6 +34,9 @@ Live: https://pxaxf.github.io/signal-layer/
 - SMS send method (any distance; satellite texting where phone and carrier offer it) + paste-to-read on the web.
 - PALE reworked (squared, moonlight-on-water backdrop); new 10th theme PHOSPHOR.
 
+## 1.0.34 (app) · Web 1.0.35
+- Voice calls over Bluetooth LE (Android 10+): CALL button next to PUBLIC/PRIVATE. One phone starts a call (LE L2CAP channel, announced in a connectable advertisement), others nearby get a chat post and join. Up to 5 people; the starter forwards voices, every phone mixes. 8 kHz IMA ADPCM, 20 ms frames, only sent while someone speaks, echo cancelling and noise suppression. PRIVATE mode: AES-CTR with the chat key. Mute, speaker/earpiece, hang up. Events in OPEN WORLD. Nothing recorded.
+
 ## 1.0.33 (app) · Web 1.0.34
 - Faster, steadier Bluetooth LE scanning: every packet reported (aggressive matching, no batching), BLE signal strength filtered with a 1.5 s median plus time smoothing, more direction averaging, map distance points every 1 m or 3 s (48 kept per device), scan restarts itself if packets stop.
 - Removed the full-volume sending: the app no longer changes the media volume, tones are back at their normal level (app and website).
